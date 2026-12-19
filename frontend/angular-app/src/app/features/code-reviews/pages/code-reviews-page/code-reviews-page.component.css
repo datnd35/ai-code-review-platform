@@ -107,6 +107,34 @@ h1 {
   gap: 0.65rem;
 }
 
+.source-legend {
+  display: flex;
+  gap: 0.4rem;
+  margin: -0.25rem 0 0.6rem;
+}
+
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.15rem 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.source-badge.ai {
+  color: #694500;
+  background: #f7e8a3;
+}
+
+.source-badge.pr {
+  color: #244c68;
+  background: #dcecf7;
+}
+
 .search {
   border: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
   border-radius: 6px;
@@ -364,6 +392,10 @@ h2 {
   border-radius: 6px;
   background: var(--surface-paper);
   padding: 0.4rem 0.5rem;
+}
+
+.ai-inline-comment {
+  border-left: 3px solid #d4a900;
 }
 
 .comment-meta {

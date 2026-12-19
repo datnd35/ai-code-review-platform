@@ -7,6 +7,7 @@ class PullRequestItemResponse(BaseModel):
     number: int
     title: str
     repository: str
+    pull_request_url: str | None = None
     author: str
     state: str
     base_sha: str

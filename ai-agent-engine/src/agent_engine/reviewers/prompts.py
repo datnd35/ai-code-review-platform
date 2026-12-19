@@ -16,7 +16,7 @@ Return ONLY valid JSON in this shape:
       "description": "string",
       "recommendation": "string (optional)",
       "suggested_fix": "string (optional)",
-      "evidence": "exact code line or contiguous code snippet copied from the changed line at file_path:line_number"
+      "evidence": "the complete exact changed code line copied verbatim from file_path:line_number"
     }
   ]
 }
@@ -62,7 +62,7 @@ def build_user_prompt(context: dict[str, Any], reviewer_name: str, focus: str) -
         [
             f"Reviewer: {reviewer_name}",
             f"Focus: {focus}",
-            "Evidence rule: report a finding only when the quoted code directly supports the claim. The evidence field must be an exact changed-line quote or a contiguous code fragment from file_path:line_number; do not put explanations in evidence.",
+            "Evidence rule: report a finding only when the cited line directly supports the claim. The evidence field must contain the complete changed code line copied verbatim from file_path:line_number, with no explanation or partial snippet. If you cannot cite the exact line, omit the finding.",
             REVIEW_SCHEMA_DESCRIPTION,
             "Context:",
             json.dumps(compact_context, ensure_ascii=False),

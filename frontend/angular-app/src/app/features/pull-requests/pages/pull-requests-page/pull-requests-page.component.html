@@ -161,7 +161,13 @@
                                     {{ getReviewStatusLabel(pr) }}
                                 </span>
                             </p>
-                            <div class="detail-actions">\n                                @if (pr.latestReviewId) {\n                                <button type="button" class="button-secondary" (click)="openReview(pr)">↗ View latest review</button>\n                                }
+                            <div class="detail-actions">
+                                @if (pr.latestReviewId) {
+                                <button type="button" class="button-secondary" (click)="openReview(pr)">↗ View latest review</button>
+                                }
+                                @if (pr.pullRequestUrl) {
+                                <a class="button-secondary" [href]="pr.pullRequestUrl" target="_blank" rel="noopener noreferrer">↗ Open on GitHub</a>
+                                }
                                 <button type="button" class="button-primary" (click)="runAiReview(pr)"
                                     [disabled]="isReviewCreating(pr.id)">
                                     <span aria-hidden="true">◆</span>

@@ -101,7 +101,10 @@ docker compose ps
 
 # RUN BACKEND
 
-`docker compose up --build -d backend`
+`cd /Users/macbookairm1/Desktop/AI/ai-code-review-platform
+docker compose up --build -d ai-agent-engine worker backend`
+
+`docker compose logs -f ai-agent-engine worker backend`
 
 # Note:
 

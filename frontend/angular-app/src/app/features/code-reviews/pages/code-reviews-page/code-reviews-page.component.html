@@ -69,7 +69,11 @@
 
     <section class="split">
         <article class="panel">
-            <h2>AI Findings</h2>
+            <h2>Review Activity</h2>
+            <div class="source-legend" aria-label="Review item sources">
+                <span class="source-badge ai">AI finding</span>
+                <span class="source-badge pr">PR comment</span>
+            </div>
             @if (loading()) {
             <app-loading message="Loading real findings from backend..." size="sm"></app-loading>
             } @else if (filteredFindings().length === 0) {
@@ -80,8 +84,14 @@
                 <li [class.selected]="selectedFindingId() === finding.id" (click)="openFindingDetail(finding)">
                     <div class="finding-main">
                         <p class="finding-title">{{ finding.title }}</p>
-                        <p class="finding-meta">{{ finding.repository }} · PR #{{ finding.pullRequestNumber }} · {{
-                            finding.filePath }}:{{ finding.line }}</p>
+                        <p class="finding-meta">
+                            <span class="source-badge" [class.ai]="finding.source === 'AI'"
+                                [class.pr]="finding.source === 'PR_COMMENT'">
+                                {{ finding.source === 'AI' ? 'AI finding' : 'PR comment · ' + finding.author }}
+                            </span>
+                            {{ finding.repository }} · PR #{{ finding.pullRequestNumber }} · {{ finding.filePath }}{{
+                            finding.line ? ':' + finding.line : '' }}
+                        </p>
                     </div>
 
                     <div class="finding-tags">
@@ -98,7 +108,7 @@
         </article>
 
         <article class="panel">
-            <h2>File Change & Comments</h2>
+            <h2>{{ selectedFinding()?.source === 'AI' ? 'AI Finding & PR Comments' : 'PR Comment & Diff' }}</h2>
 
             @if (detailLoading()) {
             <app-loading message="Loading pull request file change..." size="sm"></app-loading>
@@ -129,14 +139,25 @@
                             }
                         </tr>
 
-                        @if (row.comments.length > 0) {
+                        @if (row.aiFindings.length > 0 || row.comments.length > 0) {
                         <tr class="comment-row">
                             <td colspan="3">
                                 <div class="inline-comments">
+                                    @for (finding of row.aiFindings; track finding.id) {
+                                    <article class="inline-comment ai-inline-comment">
+                                        <p class="comment-meta">
+                                            <span class="source-badge ai">AI finding · {{ finding.severity }}</span>
+                                            <strong>{{ finding.title }}</strong>
+                                            <span>line {{ finding.line }}</span>
+                                        </p>
+                                        <p class="comment-body">{{ finding.description }}</p>
+                                    </article>
+                                    }
                                     @for (comment of row.comments; track comment.id) {
                                     <article class="inline-comment">
                                         <p class="comment-meta">
                                             <strong>{{ comment.author }}</strong>
+                                            <span class="source-badge pr">PR comment</span>
                                             <span>line {{ comment.line ?? '-' }} · {{
                                                 formatCommentDate(comment.createdAt) }}</span>
                                         </p>

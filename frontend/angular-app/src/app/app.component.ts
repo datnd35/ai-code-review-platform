@@ -37,7 +37,6 @@ export class AppComponent {
                 { label: 'Overview', route: '/dashboard', icon: '◉' },
                 { label: 'Repositories', route: '/repositories', icon: '◍' },
                 { label: 'Pull Requests', route: '/pull-requests', icon: '◎' },
-                { label: 'Code Reviews', route: '/code-reviews', icon: '◆' },
                 { label: 'Review History', route: '/review-history', icon: '◌' },
             ],
         },

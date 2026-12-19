@@ -11,8 +11,11 @@ class CodeReviewFindingItemResponse(BaseModel):
     pull_request_number: int
     pull_request_title: str
     file_path: str
-    line: int
+    line: int | None
     title: str
+    description: str
+    source: str
+    author: str | None = None
     severity: str
     status: str
     updated_at: str
@@ -31,10 +34,19 @@ class CodeReviewCommentItemResponse(BaseModel):
     created_at: str
 
 
+class CodeReviewInlineFindingResponse(BaseModel):
+    id: str
+    title: str
+    description: str
+    severity: str
+    line: int
+
+
 class PullRequestFileChangeResponse(BaseModel):
     file_path: str
     patch: str
     comments: list[CodeReviewCommentItemResponse]
+    ai_findings: list[CodeReviewInlineFindingResponse] = []
 
 
 class PullRequestChangeDetailResponse(BaseModel):

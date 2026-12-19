@@ -12,6 +12,7 @@ from app.models.github_account import GitHubAccount
 from app.models.github_import_option import GitHubImportOption
 from app.models.pull_request import PullRequest, PullRequestState
 from app.models.repository import Repository
+from app.models.review_finding import ReviewFinding
 from app.schemas.code_review_workspace import (
     CodeReviewCommentItemResponse,
     CodeReviewCreateRequest,
@@ -19,6 +20,7 @@ from app.schemas.code_review_workspace import (
     CodeReviewFindingItemResponse,
     CodeReviewFindingsResponse,
     PullRequestChangeDetailResponse,
+    CodeReviewInlineFindingResponse,
     PullRequestFileChangeResponse,
 )
 from app.services.github_integration import GitHubClient, GitHubIntegrationError
@@ -94,68 +96,76 @@ async def list_code_review_findings(db: Session = Depends(get_db)) -> CodeReview
 
     for pull_request, repository in rows:
         account = accounts_by_user_id.get(repository.owner_id)
-        if account is None or not account.access_token_encrypted:
-            continue
+        comments: list[dict] = []
+        if account is not None and account.access_token_encrypted:
+            api_url = _resolve_account_api_url(db=db, account=account)
+            try:
+                client = GitHubClient(base_url=api_url, personal_access_token=account.access_token_encrypted)
+                comments = await client.list_pull_request_review_comments(repository.full_name, pull_request.number)
+            except (GitHubIntegrationError, httpx.HTTPError):
+                comments = []
 
-        api_url = _resolve_account_api_url(db=db, account=account)
-
-        try:
-            client = GitHubClient(base_url=api_url, personal_access_token=account.access_token_encrypted)
-            files = await client.list_pull_request_files(repository.full_name, pull_request.number)
-            comments = await client.list_pull_request_review_comments(repository.full_name, pull_request.number)
-        except (GitHubIntegrationError, httpx.HTTPError):
-            continue
-
-        comments_by_path: dict[str, list[dict]] = {}
-        for comment in comments:
-            path = str(comment.get("path") or "")
-            if not path:
-                continue
-            comments_by_path.setdefault(path, []).append(comment)
-
-        if not files:
+        pr_status = "RESOLVED" if pull_request.state == PullRequestState.MERGED else "OPEN"
+        latest_review = db.scalar(
+            select(CodeReview)
+            .where(CodeReview.pull_request_id == pull_request.id, CodeReview.status == ReviewStatus.COMPLETED)
+            .order_by(CodeReview.created_at.desc())
+            .limit(1)
+        )
+        ai_findings = (
+            db.scalars(
+                select(ReviewFinding)
+                .where(ReviewFinding.code_review_id == latest_review.id)
+                .order_by(ReviewFinding.created_at.desc())
+            ).all()
+            if latest_review is not None
+            else []
+        )
+        for finding in ai_findings:
             items.append(
                 CodeReviewFindingItemResponse(
-                    id=f"{pull_request.id}:no-file",
+                    id=f"ai:{finding.id}",
                     pull_request_id=str(pull_request.id),
                     repository=repository.full_name.split("/")[-1],
                     repository_full_name=repository.full_name,
                     pull_request_number=pull_request.number,
                     pull_request_title=pull_request.title,
-                    file_path="(no changed file)",
-                    line=1,
-                    title=f"Review PR #{pull_request.number}: {pull_request.title}",
-                    severity="SUGGESTION",
-                    status="RESOLVED" if pull_request.state == PullRequestState.MERGED else "OPEN",
-                    updated_at=_to_utc_iso(pull_request.updated_at),
+                    file_path=finding.file_path,
+                    line=finding.line_number,
+                    title=finding.title,
+                    description=finding.description,
+                    source="AI",
+                    author=None,
+                    severity=finding.severity.value.upper(),
+                    status=pr_status,
+                    updated_at=_to_utc_iso(finding.updated_at),
                 )
             )
-            continue
 
-        for file_item in files[:3]:
-            file_path = str(file_item.get("filename") or "")
-            if not file_path:
+        for comment in comments:
+            file_path = str(comment.get("path") or "")
+            body = str(comment.get("body") or "").strip()
+            if not file_path or not body:
                 continue
-
-            first_comment = comments_by_path.get(file_path, [None])[0]
-            line_value = 1
-            if first_comment is not None:
-                line_value = int(first_comment.get("line") or first_comment.get("original_line") or 1)
-
+            line_value = comment.get("line") or comment.get("original_line")
+            author = str(comment.get("user", {}).get("login") or "unknown")
             items.append(
                 CodeReviewFindingItemResponse(
-                    id=f"{pull_request.id}:{file_path}",
+                    id=f"pr-comment:{comment.get('id', '')}",
                     pull_request_id=str(pull_request.id),
                     repository=repository.full_name.split("/")[-1],
                     repository_full_name=repository.full_name,
                     pull_request_number=pull_request.number,
                     pull_request_title=pull_request.title,
                     file_path=file_path,
-                    line=line_value,
-                    title=f"Review changed file {file_path} in PR #{pull_request.number}",
-                    severity="WARNING" if first_comment is not None else "SUGGESTION",
-                    status="RESOLVED" if pull_request.state == PullRequestState.MERGED else "OPEN",
-                    updated_at=_to_utc_iso(pull_request.updated_at),
+                    line=int(line_value) if line_value is not None else None,
+                    title=body.splitlines()[0][:180],
+                    description=body,
+                    source="PR_COMMENT",
+                    author=author,
+                    severity="SUGGESTION",
+                    status=pr_status,
+                    updated_at=str(comment.get("created_at") or _to_utc_iso(pull_request.updated_at)),
                 )
             )
 
@@ -208,6 +218,19 @@ async def get_pull_request_changes(
     normalized_filter = file_path.strip() if file_path else None
     file_items: list[PullRequestFileChangeResponse] = []
 
+    latest_review = db.scalar(
+        select(CodeReview)
+        .where(CodeReview.pull_request_id == pull_request.id, CodeReview.status == ReviewStatus.COMPLETED)
+        .order_by(CodeReview.created_at.desc())
+        .limit(1)
+    )
+    ai_findings_by_path: dict[str, list[ReviewFinding]] = {}
+    if latest_review is not None:
+        for finding in db.scalars(
+            select(ReviewFinding).where(ReviewFinding.code_review_id == latest_review.id)
+        ).all():
+            ai_findings_by_path.setdefault(finding.file_path, []).append(finding)
+
     for file_item in files:
         current_path = str(file_item.get("filename") or "")
         if not current_path:
@@ -241,6 +264,16 @@ async def get_pull_request_changes(
                 file_path=current_path,
                 patch=str(file_item.get("patch") or ""),
                 comments=mapped_comments,
+                ai_findings=[
+                    CodeReviewInlineFindingResponse(
+                        id=str(finding.id),
+                        title=finding.title,
+                        description=finding.description,
+                        severity=finding.severity.value.upper(),
+                        line=finding.line_number,
+                    )
+                    for finding in ai_findings_by_path.get(current_path, [])
+                ],
             )
         )
 

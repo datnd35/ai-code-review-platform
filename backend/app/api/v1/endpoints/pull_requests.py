@@ -171,6 +171,11 @@ def list_pull_requests(db: Session = Depends(get_db)) -> PullRequestListResponse
                 number=pull_request.number,
                 title=pull_request.title,
                 repository=repository_name,
+                pull_request_url=(
+                    f"{repository.html_url.rstrip('/')}/pull/{pull_request.number}"
+                    if repository.html_url
+                    else None
+                ),
                 author=pull_request.author_username,
                 state=pull_request.state.value.upper(),
                 base_sha=pull_request.base_sha,

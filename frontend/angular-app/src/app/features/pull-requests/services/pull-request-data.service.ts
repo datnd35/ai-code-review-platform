@@ -8,6 +8,7 @@ interface PullRequestApiItem {
     number: number;
     title: string;
     repository: string;
+    pull_request_url: string | null;
     author: string;
     state: string;
     base_sha: string;
@@ -188,6 +189,7 @@ export class PullRequestDataService {
             number: item.number,
             title: item.title,
             repository: item.repository,
+            pullRequestUrl: item.pull_request_url,
             author: item.author,
             state: item.state.toUpperCase() as PullRequestItem['state'],
             baseSha: item.base_sha,

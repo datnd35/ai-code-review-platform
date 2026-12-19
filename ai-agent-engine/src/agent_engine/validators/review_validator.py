@@ -1,4 +1,3 @@
-import re
 from typing import Any
 
 from agent_engine.context.diff_parser import parse_diff
@@ -31,6 +30,7 @@ class ReviewValidator:
         changed_files = set((context or {}).get("changed_files", []))
         changed_line_numbers: dict[str, list[int]] = (context or {}).get("changed_line_numbers", {})
         added_lines = _added_lines_by_path(str((context or {}).get("diff", "")))
+        seen_findings: set[tuple[str, int, str]] = set()
 
         for finding in findings:
             if not self.REQUIRED_KEYS.issubset(set(finding.keys())):
@@ -56,8 +56,15 @@ class ReviewValidator:
                     continue
                 normalized["evidence_verified"] = True
                 normalized["evidence_match"] = match_kind
-                if match_kind == "snippet":
-                    normalized["confidence"] = min(float(normalized.get("confidence", 0.7)), 0.7)
+
+            duplicate_key = (
+                normalized["file_path"],
+                normalized["line_number"],
+                " ".join(normalized["title"].casefold().split()),
+            )
+            if duplicate_key in seen_findings:
+                continue
+            seen_findings.add(duplicate_key)
 
             valid_findings.append(normalized)
 
@@ -130,19 +137,7 @@ def _match_evidence(evidence: str | None, source_line: str | None) -> str | None
     source = _normalize_code(source_line)
     if not quoted or not source:
         return None
-    if quoted == source:
-        return "exact_line"
-    # Permit a precise code fragment embedded in the evidence text, while
-    # rejecting generic prose and very short tokens that match by coincidence.
-    if len(quoted) >= 8 and quoted in source:
-        return "snippet"
-    for fragment in re.findall(r"[A-Za-z_$][\w$]*(?:\s*\([^()\n]{1,120}\))?", evidence):
-        normalized = _normalize_code(fragment)
-        if len(normalized) >= 8 and normalized in source:
-            return "snippet"
-    if len(source) >= 8 and source in quoted:
-        return "exact_line"
-    return None
+    return "exact_line" if quoted == source else None
 
 
 def _normalize_code(value: str) -> str:

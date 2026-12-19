@@ -7,6 +7,7 @@ export interface PullRequestItem {
     number: number;
     title: string;
     repository: string;
+    pullRequestUrl: string | null;
     author: string;
     state: PullRequestState;
     baseSha: string;

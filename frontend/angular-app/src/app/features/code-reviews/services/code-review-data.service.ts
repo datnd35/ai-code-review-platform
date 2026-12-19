@@ -15,8 +15,11 @@ interface ReviewFindingApiItem {
     pull_request_number: number;
     pull_request_title: string;
     file_path: string;
-    line: number;
+    line: number | null;
     title: string;
+    description: string;
+    source: 'AI' | 'PR_COMMENT';
+    author: string | null;
     severity: string;
     status: string;
     updated_at: string;
@@ -39,6 +42,7 @@ interface PullRequestFileChangeApiItem {
     file_path: string;
     patch: string;
     comments: PullRequestChangeCommentApiItem[];
+    ai_findings: { id: string; title: string; description: string; severity: string; line: number }[];
 }
 
 interface PullRequestChangeDetailApiResponse {
@@ -91,6 +95,9 @@ export class CodeReviewDataService {
             filePath: item.file_path,
             line: item.line,
             title: item.title,
+            description: item.description,
+            source: item.source,
+            author: item.author,
             severity: this.toSeverity(item.severity),
             status: this.toStatus(item.status),
             updatedAt: item.updated_at,
@@ -113,6 +120,13 @@ export class CodeReviewDataService {
             filePath: item.file_path,
             patch: item.patch,
             comments: item.comments.map((comment) => this.mapComment(comment)),
+            aiFindings: (item.ai_findings ?? []).map((finding) => ({
+                id: finding.id,
+                title: finding.title,
+                description: finding.description,
+                severity: this.toSeverity(finding.severity),
+                line: finding.line,
+            })),
         };
     }
 
@@ -132,8 +146,17 @@ export class CodeReviewDataService {
         if (normalized === 'CRITICAL') {
             return 'CRITICAL';
         }
-        if (normalized === 'WARNING') {
+        if (normalized === 'HIGH') {
+            return 'HIGH';
+        }
+        if (normalized === 'MEDIUM' || normalized === 'WARNING') {
             return 'WARNING';
+        }
+        if (normalized === 'LOW') {
+            return 'LOW';
+        }
+        if (normalized === 'INFO') {
+            return 'INFO';
         }
         return 'SUGGESTION';
     }

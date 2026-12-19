@@ -16,6 +16,7 @@ interface DiffRow {
     marker: string;
     content: string;
     comments: PullRequestChangeComment[];
+    aiFindings: NonNullable<PullRequestChangeDetail['files'][number]['aiFindings']>;
 }
 
 @Component({
@@ -42,12 +43,15 @@ export class CodeReviewsPageComponent implements OnInit {
 
     readonly findings = signal<ReviewFinding[]>([]);
     readonly selectedFindingId = signal<string | null>(null);
+    readonly selectedFinding = computed(() =>
+        this.findings().find((finding) => finding.id === this.selectedFindingId()) ?? null,
+    );
     readonly selectedChangeDetail = signal<PullRequestChangeDetail | null>(null);
     readonly selectedDiffRows = signal<DiffRow[]>([]);
     readonly targetPullRequestId = signal<string | null>(null);
 
     readonly repositories = computed(() =>
-        [...new Set(this.findings().map((finding: ReviewFinding) => finding.repository))].sort(),
+        [...new Set(this.filteredFindings().map((finding: ReviewFinding) => finding.repository))].sort(),
     );
 
     readonly filteredFindings = computed(() => {
@@ -55,8 +59,11 @@ export class CodeReviewsPageComponent implements OnInit {
         const severityFilter = this.severityFilter();
         const statusFilter = this.statusFilter();
         const repositoryFilter = this.repositoryFilter();
+        const targetPullRequestId = this.targetPullRequestId();
 
         return this.findings().filter((finding: ReviewFinding) => {
+            const matchesTargetPullRequest =
+                targetPullRequestId === null || finding.pullRequestId === targetPullRequestId;
             const matchesQuery =
                 query.length === 0 ||
                 finding.title.toLowerCase().includes(query) ||
@@ -68,12 +75,12 @@ export class CodeReviewsPageComponent implements OnInit {
             const matchesStatus = statusFilter === 'ALL' || finding.status === statusFilter;
             const matchesRepository = repositoryFilter === 'ALL' || finding.repository === repositoryFilter;
 
-            return matchesQuery && matchesSeverity && matchesStatus && matchesRepository;
+            return matchesTargetPullRequest && matchesQuery && matchesSeverity && matchesStatus && matchesRepository;
         });
     });
 
     readonly summary = computed(() => {
-        const findings = this.filteredFindings();
+        const findings = this.filteredFindings().filter((finding) => finding.source === 'AI');
         return {
             critical: findings.filter((finding) => finding.severity === 'CRITICAL' && finding.status === 'OPEN').length,
             warning: findings.filter((finding) => finding.severity === 'WARNING' && finding.status === 'OPEN').length,
@@ -111,7 +118,7 @@ export class CodeReviewsPageComponent implements OnInit {
                 return;
             }
 
-            this.selectedDiffRows.set(this.buildDiffRows(file.patch, file.comments));
+            this.selectedDiffRows.set(this.buildDiffRows(file.patch, file.comments, file.aiFindings));
         } catch {
             this.selectedDiffRows.set([]);
         } finally {
@@ -146,12 +153,18 @@ export class CodeReviewsPageComponent implements OnInit {
             const findings = await this.codeReviewDataService.loadFindings();
             this.findings.set(findings);
 
-            if (findings.length > 0 && !this.selectedFindingId()) {
-                const targetPullRequestId = this.targetPullRequestId();
-                const preferredFinding = targetPullRequestId
-                    ? findings.find((finding) => finding.pullRequestId === targetPullRequestId) ?? findings[0]
-                    : findings[0];
+            const visibleFindings = this.filteredFindings();
+            const currentSelectionIsVisible = visibleFindings.some(
+                (finding) => finding.id === this.selectedFindingId(),
+            );
+            if (!currentSelectionIsVisible) {
+                this.selectedFindingId.set(null);
+                this.selectedChangeDetail.set(null);
+                this.selectedDiffRows.set([]);
+            }
 
+            if (visibleFindings.length > 0 && !currentSelectionIsVisible) {
+                const preferredFinding = visibleFindings[0];
                 await this.openFindingDetail(preferredFinding);
             }
         } catch {
@@ -164,9 +177,20 @@ export class CodeReviewsPageComponent implements OnInit {
         }
     }
 
-    private buildDiffRows(patch: string, comments: PullRequestChangeComment[]): DiffRow[] {
+    private buildDiffRows(
+        patch: string,
+        comments: PullRequestChangeComment[],
+        aiFindings: PullRequestChangeDetail['files'][number]['aiFindings'],
+    ): DiffRow[] {
         const rows: DiffRow[] = [];
         const commentsByLine = new Map<number, PullRequestChangeComment[]>();
+        const aiFindingsByLine = new Map<number, typeof aiFindings>();
+
+        for (const finding of aiFindings) {
+            const existing = aiFindingsByLine.get(finding.line) ?? [];
+            existing.push(finding);
+            aiFindingsByLine.set(finding.line, existing);
+        }
 
         for (const comment of comments) {
             if (comment.line === null) {
@@ -197,6 +221,7 @@ export class CodeReviewsPageComponent implements OnInit {
                     marker: '@@',
                     content: line,
                     comments: [],
+                    aiFindings: [],
                 });
                 continue;
             }
@@ -218,6 +243,7 @@ export class CodeReviewsPageComponent implements OnInit {
                     marker,
                     content,
                     comments: [...(commentsByLine.get(currentNewLine) ?? [])],
+                    aiFindings: [...(aiFindingsByLine.get(currentNewLine) ?? [])],
                 });
                 newLine += 1;
                 continue;
@@ -233,6 +259,7 @@ export class CodeReviewsPageComponent implements OnInit {
                     marker,
                     content,
                     comments: [...(commentsByLine.get(currentOldLine) ?? [])],
+                    aiFindings: [],
                 });
                 oldLine += 1;
                 continue;
@@ -253,6 +280,7 @@ export class CodeReviewsPageComponent implements OnInit {
                 marker: marker === ' ' ? ' ' : marker,
                 content,
                 comments: mergedComments,
+                aiFindings: [...(aiFindingsByLine.get(currentNewLine) ?? [])],
             });
 
             oldLine += 1;

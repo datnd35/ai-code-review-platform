@@ -1,6 +1,11 @@
 import asyncio
+import io
 import logging
+import tarfile
+import tempfile
+from pathlib import Path, PurePosixPath
 
+import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -55,14 +60,36 @@ def _run_single_review(db: Session, review: CodeReview) -> None:
         if not diff.strip():
             raise RuntimeError("Pull request has no reviewable diff")
 
-        findings, metadata = _run_agent(
-            llm=llm,
-            task={
-                "repository": repository.full_name,
-                "pull_request": pull_request.number,
-                "diff": diff,
-            },
-        )
+        task = {
+            "repository": repository.full_name,
+            "pull_request": pull_request.number,
+            "diff": diff,
+        }
+        with tempfile.TemporaryDirectory(prefix="ai-review-repo-") as snapshot_root:
+            try:
+                client = _github_client_for_repository(db, repository)
+                archive = asyncio.run(
+                    client.download_repository_archive(repository.full_name, pull_request.head_sha)
+                )
+                _extract_repository_snapshot(archive, Path(snapshot_root))
+                task["repo_root"] = snapshot_root
+            except (GitHubIntegrationError, httpx.HTTPError, OSError, tarfile.TarError, ValueError) as exc:
+                logger.warning(
+                    "repository_snapshot_unavailable",
+                    extra={"review_id": review_id, "reason": str(exc)[:300]},
+                )
+
+            findings, metadata = _run_agent(llm=llm, task=task)
+            tool_metadata = metadata.get("tools", {})
+            if tool_metadata:
+                logger.info(
+                    "review_repository_tools_completed",
+                    extra={
+                        "review_id": review_id,
+                        "tool_count": len(tool_metadata.get("calls", [])),
+                        "available_tools": tool_metadata.get("available", []),
+                    },
+                )
 
         for item in findings:
             severity = _normalize_finding_severity(item.get("severity"))
@@ -127,8 +154,8 @@ def _normalize_finding_category(value: object) -> FindingCategory:
 
 def _run_agent(*, llm: LLMSettings, task: dict) -> tuple[list[dict], dict]:
     # Imported lazily so the backend API does not require the engine package.
+    from agent_engine.harness.agent_runner import AgentRunner
     from agent_engine.agents.review_agent import ReviewAgent
-    from agent_engine.harness.agent_state import AgentState
     from agent_engine.llm.openai_provider import OpenAIProvider
 
     provider = OpenAIProvider(
@@ -137,9 +164,71 @@ def _run_agent(*, llm: LLMSettings, task: dict) -> tuple[list[dict], dict]:
         base_url=llm.base_url,
     )
     agent = ReviewAgent(llm_provider=provider)
-    state = agent.step(AgentState(task=task))
+    result = AgentRunner(agent=agent).run_review(task)
+    return result["findings"], {
+        "errors": result["errors"],
+        "llm": result["metadata"].get("llm", {}),
+        "tools": result["metadata"].get("tools", {}),
+    }
 
-    return state.findings, {"errors": state.errors, "llm": state.metadata.get("llm", {})}
+
+def _github_client_for_repository(db: Session, repository: Repository) -> GitHubClient:
+    account = db.scalar(
+        select(GitHubAccount).where(
+            GitHubAccount.user_id == repository.owner_id,
+            GitHubAccount.provider == "github",
+        )
+    )
+    if account is None or not account.access_token_encrypted:
+        raise GitHubIntegrationError("GitHub account is not connected for this repository")
+    option = db.scalar(
+        select(GitHubImportOption)
+        .where(GitHubImportOption.github_account_id == account.id)
+        .order_by(GitHubImportOption.updated_at.desc())
+    )
+    api_url = option.github_api_url if option and option.github_api_url else settings.github_api_url
+    return GitHubClient(base_url=api_url, personal_access_token=account.access_token_encrypted)
+
+
+def _extract_repository_snapshot(archive: bytes, destination: Path) -> None:
+    """Extract a bounded tarball while rejecting links and path traversal."""
+    max_files = 10_000
+    max_file_bytes = 10 * 1024 * 1024
+    max_total_bytes = 200 * 1024 * 1024
+    total_bytes = 0
+    extracted_files = 0
+    root = destination.resolve()
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
+        for member in tar:
+            relative = PurePosixPath(member.name)
+            if relative.is_absolute() or ".." in relative.parts:
+                raise ValueError("Repository archive contains an unsafe path")
+            parts = relative.parts[1:]
+            if not parts or not member.isfile():
+                continue
+            if any(part in {".git", ".ssh", ".aws", "node_modules", ".venv", "venv"} for part in parts):
+                continue
+            if member.size > max_file_bytes:
+                continue
+            target = root.joinpath(*parts).resolve()
+            if root not in target.parents:
+                raise ValueError("Repository archive path escapes the snapshot root")
+            total_bytes += member.size
+            extracted_files += 1
+            if total_bytes > max_total_bytes or extracted_files > max_files:
+                raise ValueError("Repository archive exceeds extraction limits")
+            source = tar.extractfile(member)
+            if source is None:
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("wb") as output:
+                remaining = member.size
+                while remaining:
+                    chunk = source.read(min(64 * 1024, remaining))
+                    if not chunk:
+                        raise ValueError("Repository archive ended before a file was complete")
+                    output.write(chunk)
+                    remaining -= len(chunk)
 
 
 def _fetch_pull_request_diff(db: Session, repository: Repository, pull_request: PullRequest) -> str:

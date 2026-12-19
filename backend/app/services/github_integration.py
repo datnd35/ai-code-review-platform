@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from urllib.parse import quote
 
 import httpx
 from sqlalchemy import select
@@ -159,6 +160,35 @@ class GitHubClient:
                 page += 1
 
         return files
+
+    async def download_repository_archive(
+        self,
+        repository_full_name: str,
+        ref: str,
+        *,
+        max_bytes: int = 50 * 1024 * 1024,
+    ) -> bytes:
+        """Download a bounded source snapshot for read-only review tooling."""
+        encoded_ref = quote(ref, safe="")
+        chunks: list[bytes] = []
+        total = 0
+        async with httpx.AsyncClient(
+            base_url=self.base_url,
+            headers=self.headers,
+            timeout=60.0,
+            follow_redirects=True,
+        ) as client:
+            async with client.stream("GET", f"/repos/{repository_full_name}/tarball/{encoded_ref}") as response:
+                if response.status_code >= 400:
+                    raise GitHubIntegrationError(
+                        f"Không thể tải source snapshot cho repository {repository_full_name}."
+                    )
+                async for chunk in response.aiter_bytes():
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise GitHubIntegrationError("Repository source snapshot vượt quá giới hạn tải xuống.")
+                    chunks.append(chunk)
+        return b"".join(chunks)
 
     async def list_pull_request_review_comments(self, repository_full_name: str, pull_request_number: int) -> list[dict]:
         comments: list[dict] = []

@@ -3,6 +3,8 @@ from typing import Any
 from agent_engine.agents.review_agent import ReviewAgent
 from agent_engine.harness.agent_loop import AgentLoop
 from agent_engine.harness.agent_state import AgentState
+from agent_engine.tools.repository import RepositoryAccess, RepositoryAccessError
+from agent_engine.tools.repository_tools import build_repository_tools
 from agent_engine.tools.executor import ToolExecutor
 from agent_engine.tools.registry import ToolRegistry
 
@@ -18,39 +20,31 @@ class AgentRunner:
     ) -> None:
         self.tool_registry = tool_registry or ToolRegistry()
         self.tool_executor = ToolExecutor(self.tool_registry)
-        self.loop = AgentLoop(agent=agent or ReviewAgent(), max_iterations=max_iterations)
+        self.agent = agent or ReviewAgent()
+        self.agent.tool_registry = self.tool_registry
+        self.agent.tool_executor = self.tool_executor
+        self.loop = AgentLoop(agent=self.agent, max_iterations=max_iterations)
+        self._repository_tool_names = {"get_file_content", "search_symbol", "find_related_tests"}
 
     def run_review(self, task: dict[str, Any]) -> dict[str, Any]:
         self.tool_executor.reset()
         state = AgentState(task=task)
         repo_root = task.get("repo_root")
+        for name in self._repository_tool_names:
+            self.tool_registry.unregister(name)
         if isinstance(repo_root, str) and repo_root.strip():
             try:
                 repo = RepositoryAccess(repo_root)
                 for tool in build_repository_tools(repo):
-                    if self.tool_registry.get(tool.metadata.name) is None:
-                        self.tool_registry.register(tool)
-                # Retrieve limited adjacent context before model review; diff remains first.
-                related: list[dict[str, Any]] = []
-                for path in [f.path for f in parse_diff(str(task.get("diff", ""))).files if f.path][:3]:
-                    result = self.tool_executor.execute("get_file_content", {"path": path}, call_id=f"{state.run_id}:file:{path}")
-                    payload = result.get("result", {})
-                    if payload.get("ok"):
-                        related.append({"path": path, "content": payload.get("data", {}).get("content", ""), "relevance": 100})
-                    tests = self.tool_executor.execute("find_related_tests", {"path": path, "max_results": 3}, call_id=f"{state.run_id}:tests:{path}")
-                    test_payload = tests.get("result", {})
-                    if test_payload.get("ok"):
-                        for item in test_payload.get("data", {}).get("tests", [])[:2]:
-                            file_result = self.tool_executor.execute("get_file_content", {"path": item["path"]}, call_id=f"{state.run_id}:test:{item['path']}")
-                            file_payload = file_result.get("result", {})
-                            if file_payload.get("ok"):
-                                related.append({"path": item["path"], "content": file_payload.get("data", {}).get("content", ""), "relevance": item.get("score", 1)})
-                task = {**task, "related_context": related}
-                state.task = task
-                state.metadata["tools"] = {"available": self.tool_registry.list_tools(), "calls": self.tool_executor.logs}
+                    self.tool_registry.register(tool, replace=True)
             except RepositoryAccessError as exc:
                 state.errors.append(f"Repository context unavailable: {exc.code}")
         final_state = self.loop.run(state)
+        if self.tool_registry.list_tools():
+            final_state.metadata["tools"] = {
+                "available": self.tool_registry.list_tools(),
+                "calls": list(self.tool_executor.logs),
+            }
         return {
             "status": final_state.status,
             "iterations": final_state.iterations,

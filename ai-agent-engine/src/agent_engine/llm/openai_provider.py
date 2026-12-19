@@ -5,7 +5,7 @@ import importlib
 import os
 import time
 
-from agent_engine.llm.provider import LLMResponse, LLMUsage
+from agent_engine.llm.provider import LLMResponse, LLMToolCall, LLMToolResponse, LLMUsage
 
 
 class OpenAIProvider:
@@ -83,6 +83,56 @@ class OpenAIProvider:
                 time.sleep(min(0.5 * (2**attempt), 2.0))
 
         raise RuntimeError(f"OpenAI request failed after retries: {last_error}") from last_error
+
+    def generate_with_tools(
+        self,
+        *,
+        messages: list[dict[str, object]],
+        tools: list[dict[str, object]],
+    ) -> LLMToolResponse:
+        """Ask for the next assistant turn with native function/tool calling enabled."""
+        last_error: Exception | None = None
+        for attempt in range(self.max_retries + 1):
+            start = time.perf_counter()
+            try:
+                response = self._client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    tools=tools,
+                    tool_choice="auto",
+                )
+                latency_ms = int((time.perf_counter() - start) * 1000)
+                message = response.choices[0].message
+                calls = [
+                    LLMToolCall(
+                        id=call.id,
+                        name=call.function.name,
+                        arguments=call.function.arguments,
+                    )
+                    for call in (message.tool_calls or [])
+                ]
+                usage = response.usage
+                return LLMToolResponse(
+                    content=message.content,
+                    tool_calls=calls,
+                    model=self.model,
+                    latency_ms=latency_ms,
+                    usage=LLMUsage(
+                        prompt_tokens=usage.prompt_tokens if usage else 0,
+                        completion_tokens=usage.completion_tokens if usage else 0,
+                        total_tokens=usage.total_tokens if usage else 0,
+                    ),
+                )
+            except Exception as exc:  # noqa: BLE001
+                last_error = exc
+                if attempt >= self.max_retries:
+                    break
+                if _is_timeout_error(exc) and not self.retry_on_timeout:
+                    break
+                if not _is_retryable_error(exc):
+                    break
+                time.sleep(min(0.5 * (2**attempt), 2.0))
+        raise RuntimeError(f"OpenAI tool request failed after retries: {last_error}") from last_error
 
 
 def _langfuse_env_available() -> bool:

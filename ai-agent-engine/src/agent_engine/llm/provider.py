@@ -19,6 +19,22 @@ class LLMResponse:
     usage: LLMUsage
 
 
+@dataclass(slots=True)
+class LLMToolCall:
+    id: str
+    name: str
+    arguments: str
+
+
+@dataclass(slots=True)
+class LLMToolResponse:
+    content: str | None
+    tool_calls: list[LLMToolCall]
+    model: str
+    latency_ms: int
+    usage: LLMUsage
+
+
 class LLMProvider(Protocol):
     """Protocol for providers that can return structured JSON payloads."""
 
@@ -30,4 +46,4 @@ class LLMProvider(Protocol):
     ) -> LLMResponse: ...
 
 
-__all__ = ["LLMProvider", "LLMResponse", "LLMUsage"]
+__all__ = ["LLMProvider", "LLMResponse", "LLMToolCall", "LLMToolResponse", "LLMUsage"]

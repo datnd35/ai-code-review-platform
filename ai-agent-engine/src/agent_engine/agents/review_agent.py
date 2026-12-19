@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -7,6 +8,8 @@ from agent_engine.context.context_builder import ContextBuilder
 from agent_engine.harness.agent_state import AgentState
 from agent_engine.llm.openai_provider import OpenAIProvider
 from agent_engine.llm.provider import LLMProvider
+from agent_engine.tools.executor import ToolExecutor
+from agent_engine.tools.registry import ToolRegistry
 from agent_engine.reviewers.logic_reviewer import LogicReviewer
 from agent_engine.reviewers.prompts import build_user_prompt, reviewer_prompts
 from agent_engine.reviewers.quality_reviewer import QualityReviewer
@@ -23,10 +26,16 @@ class ReviewAgent:
         llm_provider: LLMProvider | None = None,
         validator: ReviewValidator | None = None,
         model_name: str | None = None,
+        tool_registry: ToolRegistry | None = None,
+        tool_executor: ToolExecutor | None = None,
+        max_tool_iterations: int = 5,
     ) -> None:
         self.context_builder = context_builder or ContextBuilder()
         self.llm_provider = llm_provider or self._provider_from_env(model_name=model_name)
         self.validator = validator or ReviewValidator()
+        self.tool_registry = tool_registry or ToolRegistry()
+        self.tool_executor = tool_executor
+        self.max_tool_iterations = max(1, max_tool_iterations)
         self.fallback_reviewers = [LogicReviewer(), SecurityReviewer(), QualityReviewer()]
 
     def step(self, state: AgentState) -> AgentState:
@@ -52,6 +61,7 @@ class ReviewAgent:
                 "total_completion_tokens": 0,
                 "total_tokens": 0,
             }
+            successful_reviewers = 0
             for prompt_config in reviewer_prompts():
                 user_prompt = build_user_prompt(
                     state.context,
@@ -61,24 +71,48 @@ class ReviewAgent:
 
                 state.messages.append({"role": "assistant", "name": prompt_config["name"], "content": user_prompt})
                 try:
-                    response = self.llm_provider.generate_structured(
-                        system_prompt=prompt_config["system_prompt"],
-                        user_prompt=user_prompt,
-                    )
+                    tool_schemas = self.tool_registry.to_openai_tools()
+                    if tool_schemas and callable(getattr(self.llm_provider, "generate_with_tools", None)):
+                        payload, response_metadata, conversation = self._generate_with_tools(
+                            system_prompt=prompt_config["system_prompt"],
+                            user_prompt=user_prompt,
+                            tools=tool_schemas,
+                        )
+                        state.messages.extend(
+                            {**message, "name": prompt_config["name"]}
+                            for message in conversation
+                        )
+                        response_model = response_metadata["model"]
+                        response_latency = response_metadata["latency_ms"]
+                        response_prompt_tokens = response_metadata["prompt_tokens"]
+                        response_completion_tokens = response_metadata["completion_tokens"]
+                        response_total_tokens = response_metadata["total_tokens"]
+                    else:
+                        response = self.llm_provider.generate_structured(
+                            system_prompt=prompt_config["system_prompt"],
+                            user_prompt=user_prompt,
+                        )
+                        payload = response.payload
+                        response_model = response.model
+                        response_latency = response.latency_ms
+                        response_prompt_tokens = response.usage.prompt_tokens
+                        response_completion_tokens = response.usage.completion_tokens
+                        response_total_tokens = response.usage.total_tokens
                 except Exception as exc:  # noqa: BLE001
                     state.errors.append(
                         f"LLM reviewer '{prompt_config['name']}' failed: {exc}"
                     )
                     continue
 
-                llm_metadata["model"] = response.model
-                llm_metadata["total_latency_ms"] += response.latency_ms
-                llm_metadata["total_prompt_tokens"] += response.usage.prompt_tokens
-                llm_metadata["total_completion_tokens"] += response.usage.completion_tokens
-                llm_metadata["total_tokens"] += response.usage.total_tokens
+                llm_metadata["model"] = response_model
+                successful_reviewers += 1
+                llm_metadata["total_latency_ms"] += response_latency
+                llm_metadata["total_prompt_tokens"] += response_prompt_tokens
+                llm_metadata["total_completion_tokens"] += response_completion_tokens
+                llm_metadata["total_tokens"] += response_total_tokens
 
-                state.messages.append({"role": "assistant", "name": prompt_config["name"], "content": response.payload})
-                findings = response.payload.get("findings", [])
+                state.messages.append({"role": "assistant", "name": prompt_config["name"], "content": payload})
+                findings = payload.get("findings", [])
                 if isinstance(findings, list):
                     for finding in findings:
                         if isinstance(finding, dict):
@@ -94,9 +128,84 @@ class ReviewAgent:
 
         state.findings = self.validator.validate(raw_findings, context=state.context)
         state.metadata["review"] = {"finding_count": len(state.findings), "failed_reviewers": len(state.errors)}
-        state.status = "completed"
-        state.messages.append({"role": "assistant", "content": {"status": "completed", "findings": len(state.findings)}})
+        state.status = "failed" if self.llm_provider is not None and successful_reviewers == 0 else "completed"
+        state.messages.append({"role": "assistant", "content": {"status": state.status, "findings": len(state.findings)}})
         return state
+
+    def _generate_with_tools(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        tools: list[dict[str, Any]],
+    ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+        generate = getattr(self.llm_provider, "generate_with_tools")
+        conversation: list[dict[str, Any]] = [
+            {"role": "system", "content": system_prompt + " Use the available repository tools when you need source or test evidence; do not guess file contents."},
+            {"role": "user", "content": user_prompt},
+        ]
+        usage: dict[str, Any] = {
+            "model": None,
+            "latency_ms": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+        }
+
+        for _ in range(self.max_tool_iterations):
+            response = generate(messages=conversation, tools=tools)
+            usage["model"] = response.model
+            usage["latency_ms"] += response.latency_ms
+            usage["prompt_tokens"] += response.usage.prompt_tokens
+            usage["completion_tokens"] += response.usage.completion_tokens
+            usage["total_tokens"] += response.usage.total_tokens
+
+            if not response.tool_calls:
+                content = response.content
+                if not isinstance(content, str) or not content.strip():
+                    raise ValueError("Model returned neither tool calls nor a final review")
+                try:
+                    payload = json.loads(content)
+                except (TypeError, json.JSONDecodeError) as exc:
+                    raise ValueError("Model returned invalid JSON after tool use") from exc
+                if not isinstance(payload, dict):
+                    raise ValueError("Model final response must be a JSON object")
+                if not isinstance(payload.get("findings"), list):
+                    raise ValueError("Model final response must contain a findings array")
+                conversation.append({"role": "assistant", "content": content})
+                return payload, usage, conversation[2:]
+
+            assistant_calls = [
+                {
+                    "id": call.id,
+                    "type": "function",
+                    "function": {"name": call.name, "arguments": call.arguments},
+                }
+                for call in response.tool_calls
+            ]
+            conversation.append({"role": "assistant", "content": response.content, "tool_calls": assistant_calls})
+            if self.tool_executor is None:
+                raise RuntimeError("Model requested tools but no ToolExecutor is configured")
+
+            for call in response.tool_calls:
+                try:
+                    args = json.loads(call.arguments)
+                    if not isinstance(args, dict):
+                        raise ValueError("Tool arguments must be a JSON object")
+                    result = self.tool_executor.execute(call.name, args, call_id=call.id)
+                except (TypeError, ValueError, json.JSONDecodeError) as exc:
+                    result = self.tool_executor.execute(call.name, {}, call_id=call.id)
+                    tool_result = result.get("result", {})
+                    error = tool_result.get("error") if isinstance(tool_result, dict) else None
+                    if isinstance(error, dict) and error.get("code") == "invalid_arguments":
+                        error["message"] = str(exc)
+                conversation.append({
+                    "role": "tool",
+                    "tool_call_id": call.id,
+                    "content": json.dumps(result["result"], ensure_ascii=False, default=str),
+                })
+
+        raise RuntimeError(f"Tool interaction exceeded {self.max_tool_iterations} model rounds")
 
     def _provider_from_env(self, model_name: str | None = None) -> LLMProvider | None:
         api_key = os.getenv("OPENAI_API_KEY")

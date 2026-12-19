@@ -71,7 +71,9 @@ Khi có đủ `LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY`, `OpenAIProvider` s�
 - RepositoryAccess is a read-only security boundary with canonical root checks, traversal/absolute/symlink protection, denied secret/config paths, redaction, binary detection and bounded reads.
 - MVP repository tools: `get_file_content`, `search_symbol`, and `find_related_tests`; tool schemas are validated and results include truncation metadata.
 - ToolExecutor adds call IDs, call/time limits, repeat-call protection and structured errors; registry rejects duplicate names and validates arguments.
-- ReviewAgent adds evidence-oriented prompts, confidence bounds, run/context metadata, and preserved reviewer prompt/response messages. AgentRunner can prefetch changed-file/test context when `repo_root` is supplied.
-- Regression + Phase B tests: `pytest -q` currently passes 48 tests.
+- ReviewAgent adds evidence-oriented prompts, confidence bounds, run/context metadata, and preserved conversation messages. When repository tools are registered and the provider supports it, the model can call tools over multiple rounds; tool results are returned with their call IDs. The AgentRunner registers repository tools when `repo_root` is supplied.
+- Tool interaction is bounded to five model rounds per reviewer and twelve tool calls per run by default; repeated calls, invalid arguments, timeouts, and tool errors are returned as structured results.
+- ReviewValidator verifies each finding's evidence quote against the exact added diff line and rejects ungrounded evidence; partial-line matches have confidence capped at 0.7.
+- Regression + Phase B tests are under `tests/`; rerun `pytest -q` after the native tool-calling changes.
 
-**Integration note:** the current OpenAI provider still uses structured-JSON responses rather than native OpenAI function/tool calling. Repository context is currently fetched deterministically before reviewer passes; model-driven tool request/response continuation is a follow-on to complete fully interactive multi-round tool use.
+**Integration note:** native OpenAI Chat Completions tool calling is available in the engine. It is enabled only when tools are registered; the current backend worker still invokes `ReviewAgent` without a local `repo_root`, so the platform UI does not yet expose repository tools during a review.

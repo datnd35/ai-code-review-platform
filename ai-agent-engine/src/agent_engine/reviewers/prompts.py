@@ -16,7 +16,7 @@ Return ONLY valid JSON in this shape:
       "description": "string",
       "recommendation": "string (optional)",
       "suggested_fix": "string (optional)",
-      "evidence": "string"
+      "evidence": "exact code line or contiguous code snippet copied from the changed line at file_path:line_number"
     }
   ]
 }
@@ -29,21 +29,21 @@ def reviewer_prompts() -> list[dict[str, str]]:
             "name": "logic",
             "system_prompt": (
                 "You are a senior software engineer reviewing pull request changes "
-                "for logical correctness and edge cases."
+                "for logical correctness and edge cases. Report only claims directly supported by the quoted changed code."
             ),
             "focus": "Detect null handling, incorrect conditions, missing branches, and risky assumptions.",
         },
         {
             "name": "security",
             "system_prompt": (
-                "You are an application security reviewer analyzing pull request changes. Report only actionable risks supported by concrete code evidence; distinguish exploitability from theory."
+                "You are an application security reviewer analyzing pull request changes. Report only actionable risks supported by concrete code evidence; distinguish exploitability from theory. Quote the exact changed line that demonstrates the issue."
             ),
             "focus": "Detect injection, auth/authz flaws, secret exposure, unsafe crypto, and insecure deserialization.",
         },
         {
             "name": "quality",
             "system_prompt": (
-                "You are a maintainability and code-quality reviewer for pull request changes. Prefer material issues and avoid style-only nitpicks."
+                "You are a maintainability and code-quality reviewer for pull request changes. Prefer material issues and avoid style-only nitpicks. Quote the exact changed line that demonstrates each issue."
             ),
             "focus": "Detect readability issues, duplicate logic, dead code markers, and weak error handling.",
         },
@@ -62,6 +62,7 @@ def build_user_prompt(context: dict[str, Any], reviewer_name: str, focus: str) -
         [
             f"Reviewer: {reviewer_name}",
             f"Focus: {focus}",
+            "Evidence rule: report a finding only when the quoted code directly supports the claim. The evidence field must be an exact changed-line quote or a contiguous code fragment from file_path:line_number; do not put explanations in evidence.",
             REVIEW_SCHEMA_DESCRIPTION,
             "Context:",
             json.dumps(compact_context, ensure_ascii=False),

@@ -100,11 +100,15 @@
                 <tr>
                     <td>
                         <div class="pr-cell">
-                            <button type="button" class="expand" (click)="toggleExpanded(pr.id)" [attr.aria-label]="isExpanded(pr.id) ? 'Collapse pull request details' : 'Expand pull request details'" [attr.aria-expanded]="isExpanded(pr.id)">
+                            <button type="button" class="expand" (click)="toggleExpanded(pr.id)"
+                                [attr.aria-label]="isExpanded(pr.id) ? 'Collapse pull request details' : 'Expand pull request details'"
+                                [attr.aria-expanded]="isExpanded(pr.id)">
                                 {{ isExpanded(pr.id) ? '⌄' : '›' }}
                             </button>
                             <div>
-                                <button type="button" class="title-link" (click)="toggleExpanded(pr.id)" [attr.aria-expanded]="isExpanded(pr.id)" title="View pull request details">{{ pr.title }}</button>
+                                <button type="button" class="title-link" (click)="toggleExpanded(pr.id)"
+                                    [attr.aria-expanded]="isExpanded(pr.id)" title="View pull request details">{{
+                                    pr.title }}</button>
                                 <p class="meta">
                                     <span class="pr-number">#{{ pr.number }}</span> opened by {{ pr.author }} ·
                                     <span class="state" [class.draft]="pr.state === 'CLOSED'"
@@ -119,6 +123,7 @@
                                     <span class="status-pill" [class.pending]="getReviewStatusClass(pr) === 'pending'"
                                         [class.running]="getReviewStatusClass(pr) === 'running'"
                                         [class.completed]="getReviewStatusClass(pr) === 'completed'"
+                                        [class.partial]="getReviewStatusClass(pr) === 'partial'"
                                         [class.failed]="getReviewStatusClass(pr) === 'failed'"
                                         [class.idle]="getReviewStatusClass(pr) === 'idle'">
                                         {{ getReviewStatusLabel(pr) }}
@@ -156,6 +161,7 @@
                                 <span class="status-pill" [class.pending]="getReviewStatusClass(pr) === 'pending'"
                                     [class.running]="getReviewStatusClass(pr) === 'running'"
                                     [class.completed]="getReviewStatusClass(pr) === 'completed'"
+                                    [class.partial]="getReviewStatusClass(pr) === 'partial'"
                                     [class.failed]="getReviewStatusClass(pr) === 'failed'"
                                     [class.idle]="getReviewStatusClass(pr) === 'idle'">
                                     {{ getReviewStatusLabel(pr) }}
@@ -163,16 +169,13 @@
                             </p>
                             <div class="detail-actions">
                                 @if (pr.latestReviewId) {
-                                <button type="button" class="button-secondary" (click)="openReview(pr)">↗ View latest review</button>
+                                <button type="button" class="button-secondary" (click)="openReview(pr)">↗ View latest
+                                    review</button>
                                 }
                                 @if (pr.pullRequestUrl) {
-                                <a class="button-secondary" [href]="pr.pullRequestUrl" target="_blank" rel="noopener noreferrer">↗ Open on GitHub</a>
+                                <a class="button-secondary" [href]="pr.pullRequestUrl" target="_blank"
+                                    rel="noopener noreferrer">↗ Open on GitHub</a>
                                 }
-                                <button type="button" class="button-primary" (click)="runAiReview(pr)"
-                                    [disabled]="isReviewCreating(pr.id)">
-                                    <span aria-hidden="true">◆</span>
-                                    {{ isReviewCreating(pr.id) ? 'Running AI Review...' : 'Run AI Review' }}
-                                </button>
                             </div>
                         </div>
                     </td>

@@ -20,6 +20,8 @@ docs/
 ├── 03-implementation/
 │   ├── project-foundation/
 │   │   └── phase-01-foundation-plan.md
+│   ├── dependency-graph-screen-implementation-plan.md
+│   ├── review-workflow-contract-v1.md
 │   └── ai-engine/
 │       ├── implementation-status-and-roadmap.md
 │       ├── phase-a-core-ai-plan.md
@@ -38,6 +40,8 @@ docs/
 - **AI Engine concepts and source module guide:** `01-architecture/ai-engine/`
 - **UI modules and navigation:** `02-product/module-and-navigation-guide.md`
 - **Implementation plans, status, and phase deliverables:** `03-implementation/`
+- **Dependency Graph screen implementation:** `03-implementation/dependency-graph-screen-implementation-plan.md`
+- **Versioned review workflow/API contract:** `03-implementation/review-workflow-contract-v1.md`
 - **Provider setup and practical guides:** `05-guides/`
 
 ## AI Engine implementation phases

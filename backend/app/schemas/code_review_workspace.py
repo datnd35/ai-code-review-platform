@@ -32,6 +32,7 @@ class CodeReviewCommentItemResponse(BaseModel):
     file_path: str
     line: int | None
     created_at: str
+    commit_sha: str | None = None
 
 
 class CodeReviewInlineFindingResponse(BaseModel):
@@ -40,6 +41,7 @@ class CodeReviewInlineFindingResponse(BaseModel):
     description: str
     severity: str
     line: int
+    commit_sha: str | None = None
 
 
 class PullRequestFileChangeResponse(BaseModel):
@@ -55,6 +57,7 @@ class PullRequestChangeDetailResponse(BaseModel):
     repository_full_name: str
     pull_request_number: int
     pull_request_title: str
+    review_commit_sha: str | None = None
     files: list[PullRequestFileChangeResponse]
 
 

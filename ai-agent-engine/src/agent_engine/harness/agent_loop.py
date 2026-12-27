@@ -10,11 +10,11 @@ class AgentLoop:
         self.max_iterations = max_iterations
 
     def run(self, state: AgentState) -> AgentState:
-        while state.iterations < self.max_iterations and state.status not in {"completed", "failed"}:
+        while state.iterations < self.max_iterations and state.status not in {"completed", "partial", "failed"}:
             state.iterations += 1
             state = self.agent.step(state)
 
-        if state.status not in {"completed", "failed"}:
+        if state.status not in {"completed", "partial", "failed"}:
             state.status = "failed"
             state.errors.append("Max iterations reached before completion")
 

@@ -3,177 +3,78 @@
         <div>
             <p class="kicker">SYSTEM / CODE REVIEWS</p>
             <h1>Code Review Workspace</h1>
-            <p class="summary">Inspect findings and review feedback directly on changed code.</p>
+            <p class="summary">Chọn file để xem diff và các review liên quan.</p>
         </div>
         <div class="actions">
             <span class="status-pill">Execution pipeline: {{ runningReview() ? 'running' : 'idle' }}</span>
-            <button type="button" class="ghost" (click)="runReview()" [disabled]="runningReview()">
-                {{ runningReview() ? 'Running…' : 'Run review' }}
-            </button>
+            <button type="button" class="ghost" (click)="runReview()" [disabled]="runningReview()">{{ runningReview() ? 'Running…' : 'Run review' }}</button>
         </div>
     </header>
 
-    <section class="summary-grid">
-        <article>
-            <p class="label">Critical Issues</p>
-            <p class="value">{{ summary().critical }}</p>
-        </article>
-        <article>
-            <p class="label">Warnings</p>
-            <p class="value">{{ summary().warning }}</p>
-        </article>
-        <article>
-            <p class="label">Suggestions</p>
-            <p class="value">{{ summary().suggestion }}</p>
-        </article>
-        <article>
-            <p class="label">Review Status</p>
-            <p class="value">{{ summary().open === 0 ? 'Stable' : 'Needs triage' }}</p>
-        </article>
-    </section>
+    @if (error()) { <section class="error-box">{{ error() }}</section> }
+    @if (loading()) { <app-loading message="Loading pull request files..." size="sm"></app-loading> }
 
-    <section class="filters">
-        <label class="search">
-            <span>⌕</span>
-            <input [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Search findings..." />
-        </label>
-
-        <div class="filter-actions">
-            <select [ngModel]="severityFilter()" (ngModelChange)="severityFilter.set($event)">
-                <option value="ALL">All Severity</option>
-                <option value="CRITICAL">Critical</option>
-                <option value="WARNING">Warning</option>
-                <option value="SUGGESTION">Suggestion</option>
-            </select>
-
-            <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
-                <option value="ALL">All Status</option>
-                <option value="OPEN">Open</option>
-                <option value="RESOLVED">Resolved</option>
-            </select>
-
-            <select [ngModel]="repositoryFilter()" (ngModelChange)="repositoryFilter.set($event)">
-                <option value="ALL">All Repositories</option>
-                @for (repository of repositories(); track repository) {
-                <option [value]="repository">{{ repository }}</option>
-                }
-            </select>
-
-            <button type="button" class="ghost" (click)="clearFilters()">Reset</button>
-        </div>
-    </section>
-
-    @if (error()) {
-    <section class="error-box">{{ error() }}</section>
-    }
-
-    <section class="split">
-        <article class="panel">
-            <h2>Review Activity</h2>
-            <div class="source-legend" aria-label="Review item sources">
-                <span class="source-badge ai">AI finding</span>
-                <span class="source-badge pr">PR comment</span>
-            </div>
-            @if (loading()) {
-            <app-loading message="Loading real findings from backend..." size="sm"></app-loading>
-            } @else if (filteredFindings().length === 0) {
-            <p class="empty">No findings match current filters.</p>
-            } @else {
-            <ul class="findings-list">
-                @for (finding of filteredFindings(); track finding.id) {
-                <li [class.selected]="selectedFindingId() === finding.id" (click)="openFindingDetail(finding)">
+    @if (!targetPullRequestId()) {
+        <article class="panel"><p class="empty">Mở workspace từ “View latest review” của một PR để xem các file changes.</p></article>
+    } @else if (!loading() && selectedChangeDetail()) {
+    <section class="review-layout">
+        <aside class="panel file-panel">
+            <div class="panel-heading"><h2>Files changed</h2><span class="count-pill">{{ selectedChangeDetail()!.files.length }}</span></div>
+            <p class="pr-context">{{ selectedChangeDetail()!.repositoryFullName }} · PR #{{ selectedChangeDetail()!.pullRequestNumber }}</p>
+            @if (selectedChangeDetail()!.files.length === 0) { <p class="empty">PR này chưa có file changes.</p> }
+            <ul class="findings-list file-list">
+                @for (file of selectedChangeDetail()!.files; track file.filePath) {
+                <li class="file-item" [class.selected]="selectedFilePath() === file.filePath" (click)="selectFile(file.filePath)">
+                    <span class="file-icon">{{ file.filePath.split('/').pop()?.slice(0, 1) }}</span>
                     <div class="finding-main">
-                        <p class="finding-title">{{ finding.title }}</p>
-                        <p class="finding-meta">
-                            <span class="source-badge" [class.ai]="finding.source === 'AI'"
-                                [class.pr]="finding.source === 'PR_COMMENT'">
-                                {{ finding.source === 'AI' ? 'AI finding' : 'PR comment · ' + finding.author }}
-                            </span>
-                            {{ finding.repository }} · PR #{{ finding.pullRequestNumber }} · {{ finding.filePath }}{{
-                            finding.line ? ':' + finding.line : '' }}
-                        </p>
-                    </div>
-
-                    <div class="finding-tags">
-                        <span class="tag severity" [class.critical]="finding.severity === 'CRITICAL'"
-                            [class.warning]="finding.severity === 'WARNING'"
-                            [class.suggestion]="finding.severity === 'SUGGESTION'">{{ finding.severity }}</span>
-                        <span class="tag status" [class.resolved]="finding.status === 'RESOLVED'">{{ finding.status
-                            }}</span>
+                        <p class="finding-title">{{ file.filePath.split('/').pop() }}</p>
+                        <p class="finding-meta">{{ file.filePath }}</p>
+                        <div class="file-counts">
+                            @if (file.aiFindings.length) { <span class="source-badge ai">AI {{ file.aiFindings.length }}</span> }
+                            @if (file.comments.length) { <span class="source-badge pr">PR {{ file.comments.length }}</span> }
+                        </div>
                     </div>
                 </li>
                 }
             </ul>
-            }
-        </article>
+        </aside>
 
-        <article class="panel">
-            <h2>{{ selectedFinding()?.source === 'AI' ? 'AI Finding & PR Comments' : 'PR Comment & Diff' }}</h2>
-
-            @if (detailLoading()) {
-            <app-loading message="Loading pull request file change..." size="sm"></app-loading>
-            } @else if (!selectedChangeDetail()) {
-            <p class="empty">Select a finding to inspect diff and review comments.</p>
-            } @else {
-            <p class="change-meta">
-                {{ selectedChangeDetail()!.repositoryFullName }} · PR #{{ selectedChangeDetail()!.pullRequestNumber }}
-            </p>
-
-            @if (selectedDiffRows().length === 0) {
-            <p class="empty">No patch available for this file.</p>
-            } @else {
-            <div class="inline-diff" role="region" aria-label="Pull request file diff with inline comments">
-                <table>
-                    <tbody>
-                        @for (row of selectedDiffRows(); track row.key) {
-                        <tr [class.hunk-row]="row.kind === 'hunk'" [class.added-row]="row.kind === 'added'"
-                            [class.removed-row]="row.kind === 'removed'" [class.context-row]="row.kind === 'context'">
-                            @if (row.kind === 'hunk') {
-                            <td colspan="3" class="hunk-cell">{{ row.content }}</td>
-                            } @else {
-                            <td class="line-number">{{ row.oldLine ?? '' }}</td>
-                            <td class="line-number">{{ row.newLine ?? '' }}</td>
-                            <td class="code-cell">
-                                <code><span class="marker">{{ row.marker }}</span>{{ row.content }}</code>
-                            </td>
-                            }
-                        </tr>
-
-                        @if (row.aiFindings.length > 0 || row.comments.length > 0) {
-                        <tr class="comment-row">
-                            <td colspan="3">
-                                <div class="inline-comments">
-                                    @for (finding of row.aiFindings; track finding.id) {
-                                    <article class="inline-comment ai-inline-comment">
-                                        <p class="comment-meta">
-                                            <span class="source-badge ai">AI finding · {{ finding.severity }}</span>
-                                            <strong>{{ finding.title }}</strong>
-                                            <span>line {{ finding.line }}</span>
-                                        </p>
-                                        <p class="comment-body">{{ finding.description }}</p>
-                                    </article>
-                                    }
-                                    @for (comment of row.comments; track comment.id) {
-                                    <article class="inline-comment">
-                                        <p class="comment-meta">
-                                            <strong>{{ comment.author }}</strong>
-                                            <span class="source-badge pr">PR comment</span>
-                                            <span>line {{ comment.line ?? '-' }} · {{
-                                                formatCommentDate(comment.createdAt) }}</span>
-                                        </p>
-                                        <p class="comment-body">{{ comment.body }}</p>
-                                    </article>
-                                    }
-                                </div>
-                            </td>
-                        </tr>
+        <article class="panel diff-panel">
+            @if (selectedFile(); as file) {
+            <div class="panel-heading file-title"><div><h2>{{ file.filePath }}</h2><p class="pr-context">{{ file.aiFindings.length }} AI findings · {{ file.comments.length }} PR comments</p></div></div>
+            @if (!file.patch || selectedDiffRows().length === 0) { <p class="empty">Không có patch hiển thị cho file này.</p> }
+            @else {
+            <div class="inline-diff" role="region" aria-label="File diff with inline review comments">
+                <table><tbody>
+                @for (row of selectedDiffRows(); track row.key) {
+                    <tr [class.hunk-row]="row.kind === 'hunk'" [class.added-row]="row.kind === 'added'" [class.removed-row]="row.kind === 'removed'" [class.context-row]="row.kind === 'context'">
+                    @if (row.kind === 'hunk') { <td colspan="3" class="hunk-cell">{{ row.content }}</td> }
+                    @else { <td class="line-number">{{ row.oldLine ?? '' }}</td><td class="line-number">{{ row.newLine ?? '' }}</td><td class="code-cell"><code><span class="marker">{{ row.marker }}</span>{{ row.content }}</code></td> }
+                    </tr>
+                    @if (row.aiFindings.length > 0 || row.comments.length > 0) {
+                    <tr class="comment-row"><td colspan="3"><div class="inline-comments">
+                        @for (finding of row.aiFindings; track finding.id) {
+                        <article class="inline-comment ai-inline-comment">
+                            <p class="comment-meta"><span class="source-badge ai">AI finding · {{ finding.severity }}</span><strong>{{ finding.title }}</strong><span>line {{ finding.line }}</span></p>
+                            <p class="comment-body">{{ finding.description }}</p>
+                            <p class="commit-meta">Review at commit <code>{{ (finding.commitSha || selectedChangeDetail()!.reviewCommitSha || 'unknown').slice(0, 7) }}</code></p>
+                        </article>
                         }
+                        @for (comment of row.comments; track comment.id) {
+                        <article class="inline-comment">
+                            <p class="comment-meta"><strong>{{ comment.author }}</strong><span class="source-badge pr">PR comment</span><span>line {{ comment.line ?? '-' }} · {{ formatCommentDate(comment.createdAt) }}</span></p>
+                            <p class="comment-body">{{ comment.body }}</p>
+                            <p class="commit-meta">Commented on commit <code>{{ (comment.commitSha || 'unknown').slice(0, 7) }}</code></p>
+                        </article>
                         }
-                    </tbody>
-                </table>
+                    </div></td></tr>
+                    }
+                }
+                </tbody></table>
             </div>
             }
-            }
+            } @else { <p class="empty">Chọn một file bên trái để xem code changes và review.</p> }
         </article>
     </section>
+    }
 </section>

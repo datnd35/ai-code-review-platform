@@ -1,5 +1,5 @@
 export type PullRequestState = 'OPEN' | 'CLOSED' | 'MERGED';
-export type PullRequestReviewStatus = 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED';
+export type PullRequestReviewStatus = 'PENDING' | 'RUNNING' | 'COMPLETED' | 'PARTIAL' | 'FAILED';
 
 export interface PullRequestItem {
     id: string;

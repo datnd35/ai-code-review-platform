@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 import { PullRequestDataService } from '../../../pull-requests/services/pull-request-data.service';
 
@@ -23,9 +24,12 @@ interface ReviewRun {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReviewHistoryPageComponent {
+    private readonly route = inject(ActivatedRoute);
     private readonly pullRequestDataService = inject(PullRequestDataService);
+    readonly selectedPullRequestId = signal<string | null>(null);
 
     constructor() {
+        this.selectedPullRequestId.set(this.route.snapshot.queryParamMap.get('pullRequestId'));
         if (this.pullRequestDataService.pullRequests().length === 0) {
             void this.pullRequestDataService.loadFromBackend();
         }
@@ -57,6 +61,7 @@ export class ReviewHistoryPageComponent {
         const query = this.query().trim().toLowerCase();
         const statusFilter = this.statusFilter();
         const repositoryFilter = this.repositoryFilter();
+        const selectedPullRequestId = this.selectedPullRequestId();
 
         return this.runs().filter((run) => {
             const matchesQuery =
@@ -68,8 +73,9 @@ export class ReviewHistoryPageComponent {
 
             const matchesStatus = statusFilter === 'ALL' || run.status === statusFilter;
             const matchesRepository = repositoryFilter === 'ALL' || run.repository === repositoryFilter;
+            const matchesSelectedPullRequest = !selectedPullRequestId || run.id === selectedPullRequestId;
 
-            return matchesQuery && matchesStatus && matchesRepository;
+            return matchesQuery && matchesStatus && matchesRepository && matchesSelectedPullRequest;
         });
     });
 
@@ -88,6 +94,7 @@ export class ReviewHistoryPageComponent {
     }
 
     clearFilters(): void {
+        this.selectedPullRequestId.set(null);
         this.query.set('');
         this.statusFilter.set('ALL');
         this.repositoryFilter.set('ALL');

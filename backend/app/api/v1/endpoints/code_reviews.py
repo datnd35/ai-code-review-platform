@@ -1,8 +1,13 @@
 from datetime import UTC, datetime
+import base64
+import binascii
+import os
+import uuid
+from urllib.parse import quote
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -13,6 +18,7 @@ from app.models.github_import_option import GitHubImportOption
 from app.models.pull_request import PullRequest, PullRequestState
 from app.models.repository import Repository
 from app.models.review_finding import ReviewFinding
+from app.models.review_execution import ReviewExecution, ReviewExecutionEventRecord, ReviewExecutionStep
 from app.schemas.code_review_workspace import (
     CodeReviewCommentItemResponse,
     CodeReviewCreateRequest,
@@ -23,7 +29,17 @@ from app.schemas.code_review_workspace import (
     CodeReviewInlineFindingResponse,
     PullRequestFileChangeResponse,
 )
+from app.schemas.review_workflow import (
+    ReviewExecutionDetail,
+    ReviewExecutionEvent,
+    ReviewExecutionStatus,
+    ReviewExecutionSummary,
+    ReviewNodeResult,
+    ReviewNodeStatus,
+)
 from app.services.github_integration import GitHubClient, GitHubIntegrationError
+from app.services.review_execution_service import create_initial_execution
+from app.services.review_workflow_definition import get_default_review_workflow
 
 router = APIRouter(prefix="/code-reviews", tags=["code-reviews"])
 
@@ -61,6 +77,8 @@ async def create_code_review(
         total_findings=0,
     )
     db.add(review)
+    db.flush()
+    create_initial_execution(db, review)
     db.commit()
     db.refresh(review)
 
@@ -108,7 +126,7 @@ async def list_code_review_findings(db: Session = Depends(get_db)) -> CodeReview
         pr_status = "RESOLVED" if pull_request.state == PullRequestState.MERGED else "OPEN"
         latest_review = db.scalar(
             select(CodeReview)
-            .where(CodeReview.pull_request_id == pull_request.id, CodeReview.status == ReviewStatus.COMPLETED)
+            .where(CodeReview.pull_request_id == pull_request.id, CodeReview.status.in_([ReviewStatus.COMPLETED, ReviewStatus.PARTIAL]))
             .order_by(CodeReview.created_at.desc())
             .limit(1)
         )
@@ -173,6 +191,149 @@ async def list_code_review_findings(db: Session = Depends(get_db)) -> CodeReview
     return CodeReviewFindingsResponse(items=items)
 
 
+@router.get(
+    "/{review_id}/execution",
+    response_model=ReviewExecutionDetail,
+    description=(
+        "Return the pinned workflow, current node results, and one chronological event page. "
+        "Use events_next_cursor to load older events; events_limit is between 1 and 500."
+    ),
+)
+def get_code_review_execution(
+    review_id: uuid.UUID,
+    attempt: int | None = Query(default=None, ge=1),
+    events_limit: int = Query(default=100, ge=1, le=500),
+    events_cursor: str | None = Query(default=None, max_length=200),
+    db: Session = Depends(get_db),
+) -> ReviewExecutionDetail:
+    row = db.execute(
+        select(CodeReview, PullRequest)
+        .join(PullRequest, PullRequest.id == CodeReview.pull_request_id)
+        .where(CodeReview.id == review_id)
+    ).first()
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Code review not found")
+    review, pull_request = row
+    execution_query = select(ReviewExecution).where(ReviewExecution.code_review_id == review.id)
+    if attempt is not None:
+        execution_query = execution_query.where(ReviewExecution.attempt == attempt)
+    execution = db.scalar(execution_query.order_by(ReviewExecution.attempt.desc()).limit(1))
+    if execution is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review execution not found")
+
+    workflow = get_default_review_workflow()
+    if execution.workflow_id != workflow.workflow_id or execution.workflow_version != workflow.version:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Workflow definition {execution.workflow_id}@{execution.workflow_version} is unavailable",
+        )
+
+    summary = ReviewExecutionSummary(
+        execution_id=str(execution.id),
+        workflow_id=execution.workflow_id,
+        workflow_version=execution.workflow_version,
+        pull_request_id=str(review.pull_request_id),
+        pull_request_number=pull_request.number,
+        pull_request_title=pull_request.title,
+        head_sha=pull_request.head_sha,
+        model=review.llm_model,
+        trace_id=execution.trace_id,
+        trace_url=_langfuse_trace_url(execution.trace_id),
+        status=ReviewExecutionStatus(execution.status),
+        started_at=execution.started_at,
+        completed_at=execution.completed_at,
+        duration_ms=execution.duration_ms,
+        token_usage=execution.token_usage,
+        finding_count=execution.finding_count,
+        error_message=execution.error_message,
+        updated_at=execution.updated_at,
+    )
+    steps = db.scalars(
+        select(ReviewExecutionStep)
+        .where(ReviewExecutionStep.execution_id == execution.id)
+    ).all()
+    node_order = {node.id: index for index, node in enumerate(workflow.nodes)}
+    steps.sort(key=lambda step: node_order.get(step.node_id, len(node_order)))
+    events_query = select(ReviewExecutionEventRecord).where(
+        ReviewExecutionEventRecord.execution_id == execution.id
+    )
+    if events_cursor:
+        cursor_time, cursor_id = _decode_execution_event_cursor(events_cursor)
+        events_query = events_query.where(or_(
+            ReviewExecutionEventRecord.occurred_at < cursor_time,
+            and_(
+                ReviewExecutionEventRecord.occurred_at == cursor_time,
+                ReviewExecutionEventRecord.id < cursor_id,
+            ),
+        ))
+    fetched_events = db.scalars(
+        events_query
+        .order_by(ReviewExecutionEventRecord.occurred_at.desc(), ReviewExecutionEventRecord.id.desc())
+        .limit(events_limit + 1)
+    ).all()
+    has_more_events = len(fetched_events) > events_limit
+    page_events = fetched_events[:events_limit]
+    next_events_cursor = _encode_execution_event_cursor(page_events[-1]) if has_more_events and page_events else None
+    page_events.reverse()
+    return ReviewExecutionDetail(
+        execution=summary,
+        workflow=workflow,
+        node_results=[ReviewNodeResult(
+            execution_id=str(execution.id),
+            node_id=step.node_id,
+            status=ReviewNodeStatus(step.status),
+            attempt=execution.attempt,
+            started_at=step.started_at,
+            completed_at=step.completed_at,
+            duration_ms=step.duration_ms,
+            token_usage=step.token_usage,
+            summary=step.summary,
+            error_message=step.error_message,
+            not_applicable_reason=step.not_applicable_reason,
+        ) for step in steps],
+        events=[ReviewExecutionEvent(
+            event_id=str(event.id),
+            execution_id=str(execution.id),
+            node_id=event.node_id,
+            event_type=event.event_type,
+            occurred_at=event.occurred_at,
+            level=event.level,
+            message=event.message[:1200],
+            message_truncated=len(event.message) > 1200,
+            attempt=event.attempt,
+            metadata=event.event_metadata,
+        ) for event in page_events],
+        events_next_cursor=next_events_cursor,
+    )
+
+
+def _encode_execution_event_cursor(event: ReviewExecutionEventRecord) -> str:
+    value = f"{event.occurred_at.isoformat()}|{event.id}"
+    return base64.urlsafe_b64encode(value.encode("utf-8")).decode("ascii").rstrip("=")
+
+
+def _decode_execution_event_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
+    try:
+        padded = cursor + "=" * (-len(cursor) % 4)
+        occurred_at, event_id = base64.urlsafe_b64decode(padded).decode("utf-8").split("|", 1)
+        timestamp = datetime.fromisoformat(occurred_at.replace("Z", "+00:00"))
+        if timestamp.tzinfo is None:
+            timestamp = timestamp.replace(tzinfo=UTC)
+        return timestamp, uuid.UUID(event_id)
+    except (ValueError, UnicodeDecodeError, binascii.Error) as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid execution event cursor") from exc
+
+
+def _langfuse_trace_url(trace_id: str | None) -> str | None:
+    if not trace_id:
+        return None
+    host = (os.getenv("LANGFUSE_HOST") or os.getenv("LANGFUSE_BASE_URL") or "").strip().rstrip("/")
+    project_id = os.getenv("LANGFUSE_PUBLIC_KEY", "").strip()
+    if not host or not project_id:
+        return None
+    return f"{host}/project/{quote(project_id, safe='')}/traces?peek={quote(trace_id, safe='')}"
+
+
 @router.get("/pull-requests/{pull_request_id}/changes", response_model=PullRequestChangeDetailResponse)
 async def get_pull_request_changes(
     pull_request_id: str,
@@ -220,7 +381,7 @@ async def get_pull_request_changes(
 
     latest_review = db.scalar(
         select(CodeReview)
-        .where(CodeReview.pull_request_id == pull_request.id, CodeReview.status == ReviewStatus.COMPLETED)
+        .where(CodeReview.pull_request_id == pull_request.id, CodeReview.status.in_([ReviewStatus.COMPLETED, ReviewStatus.PARTIAL]))
         .order_by(CodeReview.created_at.desc())
         .limit(1)
     )
@@ -255,6 +416,7 @@ async def get_pull_request_changes(
                     )
                 ),
                 created_at=str(comment.get("created_at") or ""),
+                commit_sha=str(comment.get("commit_id") or comment.get("original_commit_id") or "") or None,
             )
             for comment in raw_comments
         ]
@@ -271,6 +433,7 @@ async def get_pull_request_changes(
                         description=finding.description,
                         severity=finding.severity.value.upper(),
                         line=finding.line_number,
+                        commit_sha=pull_request.head_sha,
                     )
                     for finding in ai_findings_by_path.get(current_path, [])
                 ],
@@ -283,6 +446,7 @@ async def get_pull_request_changes(
         repository_full_name=repository.full_name,
         pull_request_number=pull_request.number,
         pull_request_title=pull_request.title,
+        review_commit_sha=pull_request.head_sha,
         files=file_items,
     )
 

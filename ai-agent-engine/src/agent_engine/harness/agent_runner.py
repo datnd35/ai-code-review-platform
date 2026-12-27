@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Callable
 
 from agent_engine.agents.review_agent import ReviewAgent
 from agent_engine.harness.agent_loop import AgentLoop
@@ -26,7 +26,12 @@ class AgentRunner:
         self.loop = AgentLoop(agent=self.agent, max_iterations=max_iterations)
         self._repository_tool_names = {"get_file_content", "search_symbol", "find_related_tests"}
 
-    def run_review(self, task: dict[str, Any]) -> dict[str, Any]:
+    def run_review(
+        self,
+        task: dict[str, Any],
+        *,
+        progress_callback: Callable[[dict[str, Any]], None] | None = None,
+    ) -> dict[str, Any]:
         self.tool_executor.reset()
         state = AgentState(task=task)
         repo_root = task.get("repo_root")
@@ -39,7 +44,11 @@ class AgentRunner:
                     self.tool_registry.register(tool, replace=True)
             except RepositoryAccessError as exc:
                 state.errors.append(f"Repository context unavailable: {exc.code}")
-        final_state = self.loop.run(state)
+        self.agent.execution_callback = progress_callback
+        try:
+            final_state = self.loop.run(state)
+        finally:
+            self.agent.execution_callback = None
         if self.tool_registry.list_tools():
             final_state.metadata["tools"] = {
                 "available": self.tool_registry.list_tools(),

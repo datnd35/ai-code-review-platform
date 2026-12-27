@@ -3,6 +3,9 @@
         <p class="kicker">SYSTEM / REVIEW HISTORY</p>
         <h1>Review History</h1>
         <p class="summary">Browse historical review runs, outcome status, and runtime metadata.</p>
+        @if (selectedPullRequestId()) {
+        <p class="summary">Filtered to the pull request linked from its execution graph.</p>
+        }
     </header>
 
     <section class="toolbar-row">

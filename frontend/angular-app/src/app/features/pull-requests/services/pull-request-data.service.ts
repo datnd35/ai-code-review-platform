@@ -213,7 +213,7 @@ export class PullRequestDataService {
         }
 
         const normalized = value.toUpperCase();
-        if (normalized === 'PENDING' || normalized === 'RUNNING' || normalized === 'COMPLETED' || normalized === 'FAILED') {
+        if (normalized === 'PENDING' || normalized === 'RUNNING' || normalized === 'COMPLETED' || normalized === 'PARTIAL' || normalized === 'FAILED') {
             return normalized;
         }
 

@@ -49,6 +49,10 @@ export class CodeReviewsPageComponent implements OnInit {
     readonly selectedChangeDetail = signal<PullRequestChangeDetail | null>(null);
     readonly selectedDiffRows = signal<DiffRow[]>([]);
     readonly targetPullRequestId = signal<string | null>(null);
+    readonly selectedFilePath = signal<string | null>(null);
+    readonly selectedFile = computed(() =>
+        this.selectedChangeDetail()?.files.find((file) => file.filePath === this.selectedFilePath()) ?? null,
+    );
 
     readonly repositories = computed(() =>
         [...new Set(this.filteredFindings().map((finding: ReviewFinding) => finding.repository))].sort(),
@@ -91,17 +95,47 @@ export class CodeReviewsPageComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         this.targetPullRequestId.set(this.route.snapshot.queryParamMap.get('pullRequestId'));
-        await this.reloadFindings();
+        const pullRequestId = this.targetPullRequestId();
+        if (pullRequestId) {
+            this.loading.set(true);
+            try {
+                const detail = await this.codeReviewDataService.loadPullRequestChanges(pullRequestId);
+                this.selectedChangeDetail.set(detail);
+                if (detail.files.length > 0) this.selectFile(detail.files[0].filePath);
+            } catch {
+                this.error.set('Không tải được danh sách file changes của PR.');
+            } finally {
+                this.loading.set(false);
+            }
+        }
+    }
+
+    selectFile(filePath: string): void {
+        this.selectedFilePath.set(filePath);
+        const file = this.selectedChangeDetail()?.files.find((item) => item.filePath === filePath);
+        this.selectedDiffRows.set(file?.patch
+            ? this.buildDiffRows(file.patch, file.comments, file.aiFindings)
+            : []);
     }
 
     async runReview(): Promise<void> {
-        if (this.runningReview()) {
-            return;
-        }
-
+        if (this.runningReview()) return;
         this.runningReview.set(true);
-        await this.reloadFindings();
-        this.runningReview.set(false);
+        try {
+            const pullRequestId = this.targetPullRequestId();
+            if (!pullRequestId) return;
+            const detail = await this.codeReviewDataService.loadPullRequestChanges(pullRequestId);
+            this.selectedChangeDetail.set(detail);
+            const selectedPath = this.selectedFilePath();
+            const nextPath = detail.files.some((file) => file.filePath === selectedPath)
+                ? selectedPath
+                : detail.files[0]?.filePath ?? null;
+            if (nextPath) this.selectFile(nextPath);
+        } catch {
+            this.error.set('Không tải lại được dữ liệu review của PR.');
+        } finally {
+            this.runningReview.set(false);
+        }
     }
 
     async openFindingDetail(finding: ReviewFinding): Promise<void> {
@@ -152,6 +186,8 @@ export class CodeReviewsPageComponent implements OnInit {
         try {
             const findings = await this.codeReviewDataService.loadFindings();
             this.findings.set(findings);
+
+            if (this.targetPullRequestId()) return;
 
             const visibleFindings = this.filteredFindings();
             const currentSelectionIsVisible = visibleFindings.some(

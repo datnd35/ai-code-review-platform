@@ -2,9 +2,10 @@ import enum
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Enum, ForeignKey, Integer, String, Text
+from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from datetime import datetime
 
 from app.database.base import Base
 from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
@@ -12,6 +13,7 @@ from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
 if TYPE_CHECKING:
     from app.models.pull_request import PullRequest
     from app.models.review_comment import ReviewComment
+    from app.models.review_execution import ReviewExecution
     from app.models.review_finding import ReviewFinding
     from app.models.user import User
 
@@ -20,6 +22,7 @@ class ReviewStatus(str, enum.Enum):
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
+    PARTIAL = "partial"
     FAILED = "failed"
 
 
@@ -49,6 +52,9 @@ class CodeReview(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     total_findings: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    execution_attempt: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    total_token_usage: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     llm_model: Mapped[str | None] = mapped_column(String(120), nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
 
@@ -61,4 +67,9 @@ class CodeReview(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     comments: Mapped[list["ReviewComment"]] = relationship(
         back_populates="code_review",
         cascade="all,delete-orphan",
+    )
+    executions: Mapped[list["ReviewExecution"]] = relationship(
+        back_populates="code_review",
+        cascade="all,delete-orphan",
+        order_by="ReviewExecution.attempt",
     )

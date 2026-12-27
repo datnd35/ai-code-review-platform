@@ -107,6 +107,29 @@ h1 {
   gap: 0.65rem;
 }
 
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.34fr) minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: start;
+}
+
+.file-panel { position: sticky; top: 0.5rem; max-height: calc(100vh - 2rem); overflow: auto; }
+.diff-panel { min-width: 0; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.panel-heading h2 { overflow-wrap: anywhere; }
+.count-pill { border-radius: 999px; background: var(--surface-paper); padding: 0.15rem 0.45rem; font: 0.7rem var(--font-mono); }
+.pr-context { margin: 0.3rem 0 0; color: var(--text-faint); font-size: 0.72rem; }
+.file-list { margin-top: 0.65rem; }
+.file-item { align-items: flex-start !important; justify-content: flex-start !important; gap: 0.5rem !important; }
+.file-icon { width: 1.35rem; height: 1.35rem; flex: 0 0 auto; display: grid; place-items: center; border-radius: 4px; background: var(--surface-raised); color: var(--text-muted); font: 0.7rem var(--font-mono); }
+.file-counts { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.35rem; }
+.file-title { padding-bottom: 0.45rem; border-bottom: 1px solid color-mix(in srgb, var(--rule) 45%, transparent); }
+.comment-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 0.3rem; font-size: 0.72rem; color: var(--text-muted); }
+.comment-body { margin: 0; white-space: pre-wrap; font-size: 0.8rem; color: var(--text-ink); }
+.commit-meta { margin: 0.35rem 0 0; color: var(--text-faint); font-size: 0.67rem; }
+.commit-meta code { color: var(--text-muted); }
+
 .source-legend {
   display: flex;
   gap: 0.4rem;
@@ -441,6 +464,8 @@ h2 {
   .split {
     grid-template-columns: 1fr;
   }
+
+  .review-layout { grid-template-columns: minmax(210px, 0.4fr) minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
@@ -460,6 +485,10 @@ h2 {
   .findings-list li {
     flex-direction: column;
   }
+
+  .review-layout { grid-template-columns: 1fr; }
+  .file-panel { position: static; max-height: 34vh; }
+  .file-list li { flex-direction: row; }
 
   .finding-tags {
     justify-content: flex-start;

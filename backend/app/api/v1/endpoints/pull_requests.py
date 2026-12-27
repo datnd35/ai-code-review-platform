@@ -149,15 +149,19 @@ def list_pull_requests(db: Session = Depends(get_db)) -> PullRequestListResponse
             if latest_review.status == ReviewStatus.COMPLETED:
                 result_passed = 1
                 result_warnings = max(0, latest_review.total_findings)
+            elif latest_review.status == ReviewStatus.PARTIAL:
+                result_warnings = max(0, latest_review.total_findings)
+                result_skipped = 1
             elif latest_review.status == ReviewStatus.FAILED:
                 result_failed = 1
             elif latest_review.status in {ReviewStatus.PENDING, ReviewStatus.RUNNING}:
                 result_skipped = 1
 
-            if latest_review.updated_at and latest_review.created_at:
+            completed_at = latest_review.completed_at or latest_review.updated_at
+            if completed_at and latest_review.created_at:
                 latest_duration_sec = max(
                     0,
-                    int((latest_review.updated_at - latest_review.created_at).total_seconds()),
+                    int((completed_at - latest_review.created_at).total_seconds()),
                 )
 
         repository_name = repository.full_name.split("/")[-1]

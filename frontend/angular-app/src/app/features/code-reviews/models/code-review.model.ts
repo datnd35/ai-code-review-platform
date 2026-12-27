@@ -27,6 +27,7 @@ export interface PullRequestChangeComment {
     filePath: string;
     line: number | null;
     createdAt: string;
+    commitSha: string | null;
 }
 
 export interface PullRequestAiFinding {
@@ -35,6 +36,7 @@ export interface PullRequestAiFinding {
     description: string;
     severity: ReviewSeverity;
     line: number;
+    commitSha: string | null;
 }
 
 export interface PullRequestFileChange {
@@ -50,5 +52,6 @@ export interface PullRequestChangeDetail {
     repositoryFullName: string;
     pullRequestNumber: number;
     pullRequestTitle: string;
+    reviewCommitSha: string | null;
     files: PullRequestFileChange[];
 }

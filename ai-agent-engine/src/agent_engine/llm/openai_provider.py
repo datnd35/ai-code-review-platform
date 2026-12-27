@@ -61,9 +61,9 @@ class OpenAIProvider:
                 payload = json.loads(content)
                 usage = response.usage
                 usage_data = LLMUsage(
-                    prompt_tokens=(usage.prompt_tokens if usage else 0),
-                    completion_tokens=(usage.completion_tokens if usage else 0),
-                    total_tokens=(usage.total_tokens if usage else 0),
+                    prompt_tokens=(usage.prompt_tokens if usage else None),
+                    completion_tokens=(usage.completion_tokens if usage else None),
+                    total_tokens=(usage.total_tokens if usage else None),
                 )
 
                 return LLMResponse(
@@ -118,9 +118,9 @@ class OpenAIProvider:
                     model=self.model,
                     latency_ms=latency_ms,
                     usage=LLMUsage(
-                        prompt_tokens=usage.prompt_tokens if usage else 0,
-                        completion_tokens=usage.completion_tokens if usage else 0,
-                        total_tokens=usage.total_tokens if usage else 0,
+                        prompt_tokens=usage.prompt_tokens if usage else None,
+                        completion_tokens=usage.completion_tokens if usage else None,
+                        total_tokens=usage.total_tokens if usage else None,
                     ),
                 )
             except Exception as exc:  # noqa: BLE001

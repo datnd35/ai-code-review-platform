@@ -36,13 +36,14 @@ interface PullRequestChangeCommentApiItem {
     file_path: string;
     line: number | null;
     created_at: string;
+    commit_sha: string | null;
 }
 
 interface PullRequestFileChangeApiItem {
     file_path: string;
     patch: string;
     comments: PullRequestChangeCommentApiItem[];
-    ai_findings: { id: string; title: string; description: string; severity: string; line: number }[];
+    ai_findings: { id: string; title: string; description: string; severity: string; line: number; commit_sha: string | null }[];
 }
 
 interface PullRequestChangeDetailApiResponse {
@@ -51,6 +52,7 @@ interface PullRequestChangeDetailApiResponse {
     repository_full_name: string;
     pull_request_number: number;
     pull_request_title: string;
+    review_commit_sha: string | null;
     files: PullRequestFileChangeApiItem[];
 }
 
@@ -70,10 +72,10 @@ export class CodeReviewDataService {
         return payload.items.map((item) => this.mapFinding(item));
     }
 
-    async loadPullRequestChanges(pullRequestId: string, filePath: string): Promise<PullRequestChangeDetail> {
-        const query = encodeURIComponent(filePath);
+    async loadPullRequestChanges(pullRequestId: string, filePath?: string): Promise<PullRequestChangeDetail> {
+        const query = filePath ? `?file_path=${encodeURIComponent(filePath)}` : '';
         const backendApiUrl = this.resolveBackendApiUrl(
-            `/api/v1/code-reviews/pull-requests/${pullRequestId}/changes?file_path=${query}`,
+            `/api/v1/code-reviews/pull-requests/${pullRequestId}/changes${query}`,
         );
         const response = await fetch(backendApiUrl);
 
@@ -111,6 +113,7 @@ export class CodeReviewDataService {
             repositoryFullName: item.repository_full_name,
             pullRequestNumber: item.pull_request_number,
             pullRequestTitle: item.pull_request_title,
+            reviewCommitSha: item.review_commit_sha,
             files: item.files.map((file) => this.mapFileChange(file)),
         };
     }
@@ -126,6 +129,7 @@ export class CodeReviewDataService {
                 description: finding.description,
                 severity: this.toSeverity(finding.severity),
                 line: finding.line,
+                commitSha: finding.commit_sha,
             })),
         };
     }
@@ -138,6 +142,7 @@ export class CodeReviewDataService {
             filePath: item.file_path,
             line: item.line,
             createdAt: item.created_at,
+            commitSha: item.commit_sha,
         };
     }
 

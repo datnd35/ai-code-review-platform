@@ -371,6 +371,11 @@ th {
   background: color-mix(in srgb, var(--ok) 10%, var(--surface-paper));
 }
 
+.status-pill.partial {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, var(--surface-paper));
+}
+
 .status-pill.failed {
   color: var(--bad);
   background: color-mix(in srgb, var(--bad) 10%, var(--surface-paper));

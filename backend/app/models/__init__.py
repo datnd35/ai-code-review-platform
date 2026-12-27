@@ -8,6 +8,7 @@ from app.models.llm_provider_config import LLMProviderConfig
 from app.models.pull_request import PullRequest
 from app.models.repository import Repository
 from app.models.review_comment import ReviewComment
+from app.models.review_execution import ReviewExecution, ReviewExecutionEventRecord, ReviewExecutionStep
 from app.models.review_finding import ReviewFinding
 from app.models.user import User
 
@@ -22,4 +23,7 @@ __all__ = [
 	"CodeReview",
 	"ReviewFinding",
 	"ReviewComment",
+	"ReviewExecution",
+	"ReviewExecutionStep",
+	"ReviewExecutionEventRecord",
 ]

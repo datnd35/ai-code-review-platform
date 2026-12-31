@@ -1,9 +1,8 @@
 <section class="dependency-page">
   <header class="page-header">
     <div>
-      <p class="eyebrow">AI ENGINE / WORKFLOW TOPOLOGY</p>
-      <h1>Dependency Graph</h1>
-      <p class="subtitle">Theo dõi graph, metrics và execution timeline của review backend.</p>
+      <h1>Knowledge Base</h1>
+      <p class="subtitle">Inspect the review workflow for a pull request.</p>
     </div>
     <div class="header-actions">
       <label class="pr-picker">
@@ -20,7 +19,7 @@
         <i></i>{{ graphStatus() === 'ready' ? 'No execution' : graphStatus() | uppercase }}
       </span>
       <button class="button-secondary" type="button" (click)="showExecution.set(!showExecution())">
-        {{ showExecution() ? 'Hide run details' : 'Run details' }}
+        {{ showExecution() ? 'Hide events' : 'Show events' }}
       </button>
       @if (error() && selectedReviewId()) {
       <button class="button-secondary" type="button" (click)="refreshExecution()">Retry loading</button>
@@ -69,58 +68,23 @@
   <div class="state-banner">Chọn pull request để xem execution hoặc bắt đầu review.</div>
   }
 
-  <section class="summary-strip">
-    <div class="summary-item"><span class="metric-icon blue">⌘</span>
-      <div><strong>{{ nodes().length }}</strong><small>Nodes</small></div>
-    </div>
-    <div class="summary-item"><span class="metric-icon violet">⇢</span>
-      <div><strong>{{ edges().length }}</strong><small>Connections</small></div>
-    </div>
-    <div class="summary-item"><span class="metric-icon green">✓</span>
-      <div><strong>{{ completedNodeCount() }} / {{ nodes().length }}</strong><small>Completed nodes</small></div>
-    </div>
-    <div class="summary-item"><span class="metric-icon amber">ϟ</span>
-      <div><strong>{{ reviewerCount() }}</strong><small>Review nodes</small></div>
-    </div>
-    <div class="summary-item last-run">
-      <small>SELECTED EXECUTION</small>
-      @if (execution(); as detail) {
-      <strong>PR #{{ detail.execution.pull_request_number }} · {{ detail.execution.pull_request_title }}</strong>
-      <span>{{ formatDuration(detail.execution.duration_ms) }} ·
-        {{ detail.execution.token_usage === null ? '—' : detail.execution.token_usage }} tokens ·
-        attempt {{ detail.node_results.at(0)?.attempt ?? 1 }}</span>
-      <span>Model: {{ detail.execution.token_usage === null ? '—' : (detail.execution.model ?? '—') }}</span>
-      } @else {
-      <strong>{{ selectedPullRequest() ? 'No execution loaded' : 'No pull request selected' }}</strong>
-      <span>Workflow {{ workflow()?.version ?? '—' }}</span>
-      }
-    </div>
-  </section>
-
   <div class="graph-toolbar">
     <div class="toolbar-left">
-      <span class="toolbar-label">VIEW</span>
-      <button type="button" [class.active]="selectedFilter() === 'all'" (click)="selectedFilter.set('all')">Full graph</button>
-      <button type="button" [class.active]="selectedFilter() === 'ai'" (click)="selectedFilter.set('ai')">Review nodes</button>
-      <button type="button" [class.active]="selectedFilter() === 'system'" (click)="selectedFilter.set('system')">System nodes</button>
-    </div>
-    <div class="toolbar-right">
-      <span class="legend-dot done"></span> Completed
-      <span class="legend-dot running"></span> Running
-      <span class="legend-dot idle"></span> Not run
-      <span class="legend-dot route"></span> Conditional route
-      <span class="legend-dot failed"></span> Failed / partial
+      <span class="workflow-name">{{ workflow()?.name ?? 'Review workflow' }}</span>
+      <span class="workflow-count">{{ nodes().length }} steps</span>
+      <button type="button" [class.active]="selectedFilter() === 'all'" (click)="setFilter('all')">All</button>
+      <button type="button" [class.active]="selectedFilter() === 'ai'" (click)="setFilter('ai')">Review</button>
+      <button type="button" [class.active]="selectedFilter() === 'system'" (click)="setFilter('system')">System</button>
     </div>
   </div>
 
-  @if (workflow(); as graph) {
+  @if (workflow()) {
   <div class="graph-layout">
     <section class="canvas-panel">
       <div class="canvas-meta">
-        <span><b>{{ graph.name }}</b> <span class="muted">· {{ graph.workflow_id }} &#64; {{ graph.version }}</span></span>
-        <span class="canvas-hint">Click a node to inspect</span>
+        <span>Select a step to inspect its status and output.</span>
       </div>
-      <div class="graph-scroll">
+      <div class="graph-scroll" tabindex="0" aria-label="Scrollable workflow graph">
         <div class="graph-world" [style.width.px]="graphWidth()" [style.height.px]="graphHeight()">
           <svg class="graph-edges" [attr.viewBox]="'0 0 ' + graphWidth() + ' ' + graphHeight()"
             [attr.width]="graphWidth()" [attr.height]="graphHeight()" aria-label="Workflow connections">
@@ -130,8 +94,10 @@
               </marker>
             </defs>
             @for (edge of edges(); track edge.id) {
+            @if (edgeVisible(edge)) {
             <path class="edge-line" [class.edge-active]="edgeActive(edge)" [class.edge-conditional]="edge.kind === 'conditional'"
               [attr.d]="edgePath(edge)" marker-end="url(#arrowhead)"></path>
+            }
             }
           </svg>
           @for (node of nodes(); track node.id) {
@@ -142,8 +108,7 @@
             [class.idle]="node.status === 'pending' || node.status === 'skipped' || node.status === 'not_applicable'"
             [style.left.px]="node.x" [style.top.px]="node.y" (click)="selectNode(node.id)">
             <span class="node-icon">{{ node.icon }}</span>
-            <span class="node-copy"><small>{{ node.category | uppercase }}</small><strong>{{ node.name }}</strong>
-              <span>{{ node.description }}</span></span>
+            <span class="node-copy"><small>{{ node.category | uppercase }}</small><strong>{{ node.name }}</strong></span>
             <span class="node-status">{{ nodeIcon(node.status) }}</span>
           </button>
           }
@@ -151,9 +116,8 @@
         </div>
       </div>
       <div class="canvas-footer">
-        <span>Workflow {{ graph.version }} · {{ graph.workflow_id }} · Updated {{ formatDate(lastUpdatedAt()) }}</span>
-      @if (lastCheckedAt()) { <span>Checked {{ formatDate(lastCheckedAt()) }}</span> }
-        <span>{{ completedNodeCount() }} nodes completed</span>
+        <span>{{ completedNodeCount() }} of {{ nodes().length }} steps complete</span>
+        @if (lastUpdatedAt()) { <span>Updated {{ formatDate(lastUpdatedAt()) }}</span> }
       </div>
     </section>
 

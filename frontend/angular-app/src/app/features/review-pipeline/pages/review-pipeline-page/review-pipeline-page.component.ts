@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewChild, computed, signal } from '@angular/core';
 
 import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import { NodeTemplate, ViewportState } from '../../models/pipeline.models';
@@ -25,13 +25,11 @@ import { PipelineToolbarComponent } from '../../components/pipeline-toolbar/pipe
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReviewPipelinePageComponent {
-    readonly connectingFromNodeId = signal<string | null>(null);
+    @ViewChild(PipelineCanvasComponent) private canvas?: PipelineCanvasComponent;
+    readonly showExecution = signal(false);
 
     readonly nodeCount = computed(() => this.pipelineService.nodes().length);
-    readonly aiNodeCount = computed(() => this.pipelineService.nodes().filter((node) => node.category === 'AI').length);
     readonly connectionCount = computed(() => this.pipelineService.edges().length);
-    readonly completedNodeCount = computed(() => Object.values(this.pipelineService.executionState().nodeResults)
-        .filter((result) => result.status === 'success').length);
 
     readonly statusLabel = computed(() => {
         switch (this.pipelineService.pipelineStatus()) {
@@ -58,6 +56,20 @@ export class ReviewPipelinePageComponent {
 
     runPipeline(): void {
         this.pipelineService.executePipeline();
+        this.openExecutionHistory();
+    }
+
+    connectNodes(event: { sourceId: string; targetId: string }): void {
+        this.pipelineService.connectNodes(event.sourceId, event.targetId);
+    }
+
+    moveNodes(events: { nodeId: string; x: number; y: number }[]): void {
+        this.pipelineService.moveNodes(events);
+    }
+
+    fitCanvas(): void {
+        const viewport = this.canvas?.fitViewport();
+        if (viewport) this.pipelineService.updateViewport(viewport);
     }
 
     openNodeLibrary(): void {
@@ -80,31 +92,6 @@ export class ReviewPipelinePageComponent {
     removeNode(nodeId: string): void {
         this.pipelineService.deleteNode(nodeId);
 
-        if (this.connectingFromNodeId() === nodeId) {
-            this.connectingFromNodeId.set(null);
-        }
-    }
-
-    startConnection(sourceNodeId: string): void {
-        this.connectingFromNodeId.set(sourceNodeId);
-    }
-
-    completeConnection(targetNodeId: string): void {
-        const sourceNodeId = this.connectingFromNodeId();
-        if (!sourceNodeId) {
-            return;
-        }
-
-        this.pipelineService.connectNodes(sourceNodeId, targetNodeId);
-        this.connectingFromNodeId.set(null);
-    }
-
-    cancelConnection(): void {
-        this.connectingFromNodeId.set(null);
-    }
-
-    moveNode(event: { nodeId: string; x: number; y: number }): void {
-        this.pipelineService.moveNode(event.nodeId, event.x, event.y);
     }
 
     updateSelectedNodeConfig(configPatch: Record<string, unknown>): void {
@@ -137,12 +124,13 @@ export class ReviewPipelinePageComponent {
         }
 
         if (event.key === 'Escape') {
-            this.cancelConnection();
             this.selectNode(null);
         }
     }
 
     openExecutionHistory(): void {
+        this.showExecution.set(true);
         this.pipelineService.setExecutionTab('overview');
+        requestAnimationFrame(() => document.getElementById('workflow-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
 }

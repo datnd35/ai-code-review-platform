@@ -1,13 +1,22 @@
 <section class="workspace-panel">
     <header class="top">
         <div>
-            <p class="kicker">SYSTEM / CODE REVIEWS</p>
-            <h1>Code Review Workspace</h1>
-            <p class="summary">Chọn file để xem diff và các review liên quan.</p>
+            <a class="back-link" routerLink="/pull-requests">← Pull request inbox</a>
+            <p class="kicker">REVIEW WORKSPACE</p>
+            <h1>Review detail</h1>
+            @if (selectedChangeDetail(); as detail) {
+            <p class="summary"><strong>{{ detail.repositoryFullName }} #{{ detail.pullRequestNumber }}</strong> · {{ detail.pullRequestTitle }}</p>
+            } @else {
+            <p class="summary">Open a review from a pull request to inspect its changes and findings.</p>
+            }
         </div>
         <div class="actions">
-            <span class="status-pill">Execution pipeline: {{ runningReview() ? 'running' : 'idle' }}</span>
-            <button type="button" class="ghost" (click)="runReview()" [disabled]="runningReview()">{{ runningReview() ? 'Running…' : 'Run review' }}</button>
+            @if (selectedChangeDetail()) {
+            <span class="status-pill">{{ reviewSummary().files }} files</span>
+            <span class="status-pill">{{ reviewSummary().aiFindings }} AI findings</span>
+            <button type="button" class="chat-toggle" (click)="prChatOpen.set(true)">Ask about PR <span aria-hidden="true">↗</span></button>
+            <button type="button" class="ghost" (click)="refreshChanges()" [disabled]="refreshingChanges()">{{ refreshingChanges() ? 'Refreshing…' : 'Refresh changes' }}</button>
+            }
         </div>
     </header>
 
@@ -19,11 +28,14 @@
     } @else if (!loading() && selectedChangeDetail()) {
     <section class="review-layout">
         <aside class="panel file-panel">
-            <div class="panel-heading"><h2>Files changed</h2><span class="count-pill">{{ selectedChangeDetail()!.files.length }}</span></div>
+            <div class="panel-heading"><h2>Changed files</h2><span class="count-pill">{{ selectedChangeDetail()!.files.length }}</span></div>
             <p class="pr-context">{{ selectedChangeDetail()!.repositoryFullName }} · PR #{{ selectedChangeDetail()!.pullRequestNumber }}</p>
+            <p class="tour-hint">Select a changed file to inspect its diff, AI findings, and PR comments.</p>
             @if (selectedChangeDetail()!.files.length === 0) { <p class="empty">PR này chưa có file changes.</p> }
             <ul class="findings-list file-list">
-                @for (file of selectedChangeDetail()!.files; track file.filePath) {
+                @for (group of fileGroups(); track group.folder) {
+                <li class="folder-heading"><span>{{ group.folder }}</span><span>{{ group.files.length }}</span></li>
+                @for (file of group.files; track file.filePath) {
                 <li class="file-item" [class.selected]="selectedFilePath() === file.filePath" (click)="selectFile(file.filePath)">
                     <span class="file-icon">{{ file.filePath.split('/').pop()?.slice(0, 1) }}</span>
                     <div class="finding-main">
@@ -36,13 +48,39 @@
                     </div>
                 </li>
                 }
+                }
             </ul>
         </aside>
 
         <article class="panel diff-panel">
+            <div class="review-tabs" role="tablist" aria-label="Review view">
+                <button type="button" role="tab" [attr.aria-selected]="reviewMode() === 'TOUR'" [class.active]="reviewMode() === 'TOUR'" (click)="reviewMode.set('TOUR')">Code tour</button>
+                <button type="button" role="tab" [attr.aria-selected]="reviewMode() === 'DIFF'" [class.active]="reviewMode() === 'DIFF'" (click)="reviewMode.set('DIFF')">Full diff</button>
+            </div>
             @if (selectedFile(); as file) {
+            @if (reviewMode() === 'TOUR') {
+            <section class="tour-view">
+                <p class="tour-eyebrow">CHANGE OVERVIEW</p>
+                <h2>{{ selectedChangeDetail()!.pullRequestTitle }}</h2>
+                <p class="tour-description">This review covers {{ reviewSummary().files }} changed files, {{ reviewSummary().aiFindings }} AI findings, and {{ reviewSummary().prComments }} PR comments. Select a file to walk through its changes.</p>
+                <div class="tour-file-card">
+                    <div class="tour-file-heading"><div><span class="tour-eyebrow">CURRENT FILE</span><h3>{{ file.filePath }}</h3></div><button type="button" class="button-secondary" (click)="reviewMode.set('DIFF')">Inspect full diff <span aria-hidden="true">→</span></button></div>
+                    <div class="tour-file-stats"><span><strong>+{{ selectedFileChangeStats().additions }}</strong> added</span><span><strong class="removed-count">−{{ selectedFileChangeStats().deletions }}</strong> removed</span><span><strong>{{ file.aiFindings.length }}</strong> AI findings</span><span><strong>{{ file.comments.length }}</strong> PR comments</span></div>
+                    @if (file.aiFindings.length > 0) {
+                    <div class="tour-highlights">
+                        <h3>Key findings</h3>
+                        @for (finding of file.aiFindings; track finding.id) {
+                        <article class="tour-finding"><span class="source-badge ai">{{ finding.severity }}</span><div><strong>{{ finding.title }}</strong><p>{{ finding.description }}</p><small>Line {{ finding.line }}</small></div></article>
+                        }
+                    </div>
+                    } @else {
+                    <p class="tour-clear">No AI findings were returned for this file.</p>
+                    }
+                </div>
+            </section>
+            } @else {
             <div class="panel-heading file-title"><div><h2>{{ file.filePath }}</h2><p class="pr-context">{{ file.aiFindings.length }} AI findings · {{ file.comments.length }} PR comments</p></div></div>
-            @if (!file.patch || selectedDiffRows().length === 0) { <p class="empty">Không có patch hiển thị cho file này.</p> }
+            @if (!file.patch || selectedDiffRows().length === 0) { <p class="empty">No patch is available for this file.</p> }
             @else {
             <div class="inline-diff" role="region" aria-label="File diff with inline review comments">
                 <table><tbody>
@@ -73,8 +111,39 @@
                 </tbody></table>
             </div>
             }
-            } @else { <p class="empty">Chọn một file bên trái để xem code changes và review.</p> }
+            }
+            } @else { <p class="empty">Select a changed file to inspect it.</p> }
         </article>
+        @if (selectedFile(); as file) {
+        <aside class="panel insight-panel">
+            <div class="panel-heading"><h2>Review findings</h2><span class="count-pill">{{ file.aiFindings.length }}</span></div>
+            <p class="pr-context">{{ file.filePath }}</p>
+            @if (file.aiFindings.length === 0) {
+            <p class="empty">No AI findings on this file.</p>
+            } @else {
+            <div class="insight-list">
+                @for (finding of file.aiFindings; track finding.id) {
+                <article class="insight-card">
+                    <div class="insight-meta"><span class="source-badge ai">{{ finding.severity }}</span><span>Line {{ finding.line }}</span></div>
+                    <h3>{{ finding.title }}</h3>
+                    <p>{{ finding.description }}</p>
+                    <p class="commit-meta">Review commit <code>{{ (finding.commitSha || selectedChangeDetail()!.reviewCommitSha || 'unknown').slice(0, 7) }}</code></p>
+                </article>
+                }
+            </div>
+            }
+            <div class="insight-footer"><span>{{ file.comments.length }} PR comments on this file</span></div>
+        </aside>
+        }
     </section>
+    }
+    @if (prChatOpen()) {
+    <aside class="pr-chat-panel" aria-label="Chat with this pull request">
+        <header><div><p class="tour-eyebrow">PR CONTEXT</p><h2>Chat with this PR</h2></div><button type="button" class="chat-close" (click)="prChatOpen.set(false)" aria-label="Close PR chat">×</button></header>
+        @if (selectedChangeDetail(); as detail) { <p class="chat-context">{{ detail.repositoryFullName }} #{{ detail.pullRequestNumber }} · {{ selectedFilePath() || 'All changed files' }}</p> }
+        <div class="chat-unavailable"><strong>Chat service not connected</strong><p>The review workspace can provide the PR diff and selected findings as context when a chat endpoint is available.</p></div>
+        <textarea rows="3" disabled placeholder="Ask about this PR, a finding, or selected code…"></textarea>
+        <button type="button" class="button-primary" disabled>Send message</button>
+    </aside>
     }
 </section>

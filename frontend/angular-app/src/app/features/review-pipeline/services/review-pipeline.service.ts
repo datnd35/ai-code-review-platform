@@ -96,7 +96,7 @@ export class ReviewPipelineService {
     }
 
     zoomOut(): void {
-        this.viewport.update((viewport) => ({ ...viewport, zoom: Math.max(0.35, viewport.zoom - 0.1) }));
+        this.viewport.update((viewport) => ({ ...viewport, zoom: Math.max(0.15, viewport.zoom - 0.1) }));
     }
 
     fitView(): void {
@@ -147,6 +147,12 @@ export class ReviewPipelineService {
         if (this.selectedNodeId() === nodeId) {
             this.selectedNodeId.set(null);
         }
+    }
+
+    moveNodes(events: { nodeId: string; x: number; y: number }[]): void {
+        if (!events.length) return;
+        this.captureSnapshot();
+        for (const event of events) this.moveNode(event.nodeId, event.x, event.y);
     }
 
     moveNode(nodeId: string, x: number, y: number): void {

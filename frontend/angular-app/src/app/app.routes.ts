@@ -4,7 +4,7 @@ export const routes: Routes = [
     {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'repositories',
+        redirectTo: 'pull-requests',
     },
     {
         path: 'repositories',

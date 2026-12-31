@@ -1,31 +1,22 @@
-<section class="canvas-shell">
-    <div class="canvas-hint-row">
-        @if (connectingFromNodeId) {
-        <p class="hint">{{ connectionHint() }}</p>
-        } @else {
-        <p class="hint neutral">Tip: drag nodes, click output then input handle to connect.</p>
-        }
-    </div>
-
-    <div class="canvas-surface" (pointerdown)="onSurfacePointerDown($event)">
-        <div class="canvas-world" [style.transform]="worldTransform()" [style.width.px]="canvasSize().width"
-            [style.height.px]="canvasSize().height">
-            <svg class="edges" [attr.viewBox]="'0 0 ' + canvasSize().width + ' ' + canvasSize().height"
-                [attr.width]="canvasSize().width" [attr.height]="canvasSize().height" preserveAspectRatio="none">
-                @for (edge of edges; track trackByEdge(edge)) {
-                <path [attr.d]="buildEdgePath(edge)" />
-                }
-            </svg>
-
-            @for (node of nodes; track trackByNode(node)) {
-            <div class="node-wrap" [style.left.px]="node.x" [style.top.px]="node.y">
-                <app-pipeline-node [node]="node" [selected]="node.id === selectedNodeId"
-                    (nodeSelect)="nodeSelect.emit($event)" (nodeDelete)="nodeDelete.emit($event)"
-                    (startConnection)="startConnection.emit($event)"
-                    (completeConnection)="completeConnection.emit($event)"
-                    (dragStart)="onNodeDragStart($event, node.id)" />
-            </div>
-            }
-        </div>
-    </div>
-</section>
+<f-flow fDraggable (fNodesRendered)="onNodesRendered()" (fMoveNodes)="onMove($event)" (fCreateConnection)="onConnection($event)">
+  <f-canvas fZoom [position]="position" [scale]="scale" (fCanvasChange)="onViewport($event)">
+    <f-connection-for-create></f-connection-for-create>
+    @for (edge of edges; track edge.id) {
+      <f-connection [fSourceId]="edge.sourceId + ':out'" [fTargetId]="edge.targetId + ':in'"></f-connection>
+    }
+    @for (item of viewNodes; track item.node.id) {
+      <article fNode [fNodeId]="item.node.id" [fNodePosition]="item.position" class="flow-node"
+        [class.selected]="item.node.id === selectedNodeId" [class.failed]="item.node.status === 'failed'"
+        (click)="nodeSelect.emit(item.node.id)" (keydown.enter)="nodeSelect.emit(item.node.id)" tabindex="0">
+        <span fConnector fConnectorType="target" [fConnectorId]="item.node.id + ':in'" class="port input" title="Input"></span>
+        <div class="node-heading"><span>{{ item.node.category }}</span>
+          <button type="button" title="Delete step" (pointerdown)="$event.stopPropagation()"
+            (click)="$event.stopPropagation(); nodeDelete.emit(item.node.id)">×</button></div>
+        <strong>{{ item.node.name }}</strong>
+        <p>{{ item.node.description }}</p>
+        <small>{{ item.node.status }}</small>
+        <span fConnector fConnectorType="source" [fConnectorId]="item.node.id + ':out'" class="port output" title="Drag to connect"></span>
+      </article>
+    }
+  </f-canvas>
+</f-flow>

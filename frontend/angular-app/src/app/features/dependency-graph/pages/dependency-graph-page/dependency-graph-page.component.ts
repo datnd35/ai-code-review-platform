@@ -57,7 +57,7 @@ export class DependencyGraphPageComponent implements OnInit, OnDestroy {
   readonly selectedReviewId = signal<string | null>(null);
   readonly selectedNodeId = signal('');
   readonly selectedFilter = signal<GraphFilter>('all');
-  readonly showExecution = signal(true);
+  readonly showExecution = signal(false);
   readonly loading = signal(true);
   readonly loadingOlderEvents = signal(false);
   readonly creatingReview = signal(false);
@@ -75,10 +75,12 @@ export class DependencyGraphPageComponent implements OnInit, OnDestroy {
     const workflow = this.workflow();
     if (!workflow) return [];
     const results = new Map((this.execution()?.node_results ?? []).map((result) => [result.node_id, result]));
+    const minX = Math.min(...workflow.nodes.map((node) => node.position['x'] ?? 40));
+    const minY = Math.min(...workflow.nodes.map((node) => node.position['y'] ?? 250));
     return workflow.nodes.map((node) => ({
       ...node,
-      x: node.position['x'] ?? 40,
-      y: node.position['y'] ?? 250,
+      x: 20 + ((node.position['x'] ?? 40) - minX) * .82,
+      y: 20 + ((node.position['y'] ?? 250) - minY) * .75,
       icon: this.iconFor(node.category),
       result: results.get(node.id) ?? null,
       status: results.get(node.id)?.status ?? 'pending',
@@ -89,16 +91,16 @@ export class DependencyGraphPageComponent implements OnInit, OnDestroy {
     from: edge.source_id,
     to: edge.target_id,
   })));
-  readonly selectedNode = computed(() =>
-    this.nodes().find((node) => node.id === this.selectedNodeId()) ?? this.nodes()[0] ?? null,
-  );
+  readonly selectedNode = computed(() => {
+    const visible = this.nodes().filter((node) => this.nodeVisible(node));
+    return visible.find((node) => node.id === this.selectedNodeId()) ?? visible[0] ?? null;
+  });
   readonly completedNodeCount = computed(() => this.nodes().filter((node) => node.status === 'completed').length);
-  readonly reviewerCount = computed(() => this.nodes().filter((node) => node.category === 'review').length);
   readonly selectedNodeIncomingCount = computed(() => this.edges().filter((edge) => edge.to === this.selectedNodeId()).length);
   readonly selectedNodeOutgoingCount = computed(() => this.edges().filter((edge) => edge.from === this.selectedNodeId()).length);
   readonly selectedPullRequest = computed(() => this.pullRequests().find((item) => item.id === this.selectedPullRequestId()) ?? null);
-  readonly graphWidth = computed(() => Math.max(1800, ...this.nodes().map((node) => node.x + 250)));
-  readonly graphHeight = computed(() => Math.max(560, ...this.nodes().map((node) => node.y + 150)));
+  readonly graphWidth = computed(() => Math.max(260, ...this.nodes().map((node) => node.x + 196)));
+  readonly graphHeight = computed(() => Math.max(108, ...this.nodes().map((node) => node.y + 88)));
 
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
@@ -302,10 +304,10 @@ export class DependencyGraphPageComponent implements OnInit, OnDestroy {
     const source = nodes.find((node) => node.id === edge.from);
     const target = nodes.find((node) => node.id === edge.to);
     if (!source || !target) return '';
-    const sx = source.x + 210;
-    const sy = source.y + 56;
+    const sx = source.x + 176;
+    const sy = source.y + 34;
     const tx = target.x;
-    const ty = target.y + 56;
+    const ty = target.y + 34;
     const curve = Math.max(45, Math.abs(tx - sx) * .38);
     return `M ${sx} ${sy} C ${sx + curve} ${sy}, ${tx - curve} ${ty}, ${tx} ${ty}`;
   }
@@ -313,6 +315,19 @@ export class DependencyGraphPageComponent implements OnInit, OnDestroy {
   nodeVisible(node: GraphNode): boolean {
     const filter = this.selectedFilter();
     return filter === 'all' || (filter === 'ai' && node.category === 'review') || (filter === 'system' && node.category !== 'review');
+  }
+
+  setFilter(filter: GraphFilter): void {
+    this.selectedFilter.set(filter);
+    if (!this.nodes().some((node) => node.id === this.selectedNodeId() && this.nodeVisible(node))) {
+      this.selectedNodeId.set(this.nodes().find((node) => this.nodeVisible(node))?.id ?? '');
+    }
+  }
+
+  edgeVisible(edge: GraphEdge): boolean {
+    const nodes = this.nodes();
+    return nodes.some((node) => node.id === edge.from && this.nodeVisible(node))
+      && nodes.some((node) => node.id === edge.to && this.nodeVisible(node));
   }
 
   edgeActive(edge: GraphEdge): boolean {

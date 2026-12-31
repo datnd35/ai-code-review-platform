@@ -7,7 +7,7 @@
         }
     </div>
 
-    <div class="canvas-surface" (pointerdown)="onSurfacePointerDown($event)">
+    <div #surface class="canvas-surface" (pointerdown)="onSurfacePointerDown($event)">
         <div class="canvas-world" [style.transform]="worldTransform()" [style.width.px]="canvasSize().width"
             [style.height.px]="canvasSize().height">
             <svg class="edges" [attr.viewBox]="'0 0 ' + canvasSize().width + ' ' + canvasSize().height"

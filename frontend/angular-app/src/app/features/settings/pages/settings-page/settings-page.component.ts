@@ -13,7 +13,12 @@ import { RouterLink } from '@angular/router';
 })
 export class SettingsPageComponent {
   activeSection = 'General';
-  saved = false;
+  saveError = false;
+  get errorMessage(): string { return 'Check the workspace name, branch and review limit, or browser storage.'; }
+  private savedSnapshot = '';
+  get dirty(): boolean { return JSON.stringify(this.values()) !== this.savedSnapshot; }
+  get saved(): boolean { return this.justSaved && !this.dirty; }
+  private justSaved = false;
   sections = ['General', 'Review', 'AI Engine', 'Integrations', 'Security', 'Notifications'];
   workspaceName = 'AI Code Review';
   defaultBranch = 'main';
@@ -39,11 +44,12 @@ export class SettingsPageComponent {
     } catch {
       // Keep the in-memory defaults if browser storage is unavailable or malformed.
     }
+    this.savedSnapshot = JSON.stringify(this.values());
   }
 
-  selectSection(section: string): void { this.activeSection = section; this.saved = false; }
-  save(): void {
-    const values = {
+  selectSection(section: string): void { this.activeSection = section; this.justSaved = false; this.saveError = false; }
+  private values() {
+    return {
       workspaceName: this.workspaceName,
       defaultBranch: this.defaultBranch,
       reviewMode: this.reviewMode,
@@ -59,12 +65,21 @@ export class SettingsPageComponent {
       reviewFailedNotifications: this.reviewFailedNotifications,
       criticalFindingNotifications: this.criticalFindingNotifications,
     };
+  }
+  save(): void {
+    if (!this.workspaceName.trim() || !this.defaultBranch.trim() || !Number.isInteger(this.maxConcurrentReviews) || this.maxConcurrentReviews < 1 || this.maxConcurrentReviews > 10) {
+      this.saveError = true;
+      return;
+    }
+    const values = this.values();
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(values));
     } catch {
-      this.saved = false;
+      this.saveError = true;
       return;
     }
-    this.saved = true;
+    this.savedSnapshot = JSON.stringify(values);
+    this.justSaved = true;
+    this.saveError = false;
   }
 }

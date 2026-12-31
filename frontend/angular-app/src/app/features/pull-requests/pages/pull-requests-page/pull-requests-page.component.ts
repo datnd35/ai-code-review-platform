@@ -21,7 +21,7 @@ export class PullRequestsPageComponent implements OnInit {
     readonly pullRequests = this.pullRequestDataService.pullRequests;
 
     readonly query = signal<string>('');
-    readonly lastSyncedAt = signal<Date>(new Date());
+    readonly lastSyncedAt = signal<Date | null>(null);
     readonly expandedIds = signal<string[]>([]);
     readonly selectedIds = signal<string[]>([]);
     readonly filterMenuOpen = signal<boolean>(false);
@@ -131,7 +131,7 @@ export class PullRequestsPageComponent implements OnInit {
         return `Showing ${count} of ${total} pull requests`;
     });
 
-    readonly lastUpdatedLabel = computed<string>(() => this.getRelativeTime(this.lastSyncedAt()));
+    readonly lastUpdatedLabel = computed<string>(() => { const date = this.lastSyncedAt(); return date ? this.getRelativeTime(date) : ''; });
 
     async ngOnInit(): Promise<void> {
         await this.syncData();
@@ -148,9 +148,14 @@ export class PullRequestsPageComponent implements OnInit {
 
         this.syncInProgress.set(true);
         try {
-            await this.pullRequestDataService.syncFromBackend();
+            const result = await this.pullRequestDataService.syncFromBackend();
+            if (!result) {
+                await this.pullRequestDataService.loadFromBackend();
+                this.actionMessage.set({ type: 'error', text: 'Sync failed. Showing the latest available pull requests.' });
+                return;
+            }
             await this.pullRequestDataService.loadFromBackend();
-            this.lastSyncedAt.set(new Date());
+            if (!this.error()) this.lastSyncedAt.set(new Date());
         } finally {
             this.syncInProgress.set(false);
         }

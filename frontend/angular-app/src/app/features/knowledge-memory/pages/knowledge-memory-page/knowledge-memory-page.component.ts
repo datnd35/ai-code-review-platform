@@ -32,7 +32,7 @@ export class KnowledgeMemoryPageComponent {
     { id: 'mem-006', title: 'Prefer shared DTO validation over controller checks', detail: 'Request validation belongs in reusable DTO/schema validation. Controllers should orchestrate and avoid duplicating field-level validation.', kind: 'Semantic', source: 'Review #CR-176 · backend-api', confidence: 0.87, updated: 'Last week', uses: 9, tags: ['nestjs', 'validation', 'maintainability'] },
   ]);
   readonly filteredMemories = computed(() => this.memories().filter(m => (this.filter() === 'All' || m.kind === this.filter()) && `${m.title} ${m.detail} ${m.tags.join(' ')}`.toLowerCase().includes(this.search().toLowerCase())));
-  readonly selectedMemory = computed(() => this.memories().find(m => m.id === this.selected()) ?? this.filteredMemories()[0] ?? null);
+  readonly selectedMemory = computed<MemoryRecord | null>(() => this.filteredMemories().find(m => m.id === this.selected()) ?? this.filteredMemories()[0] ?? null);
   readonly semanticCount = computed(() => this.memories().filter(m => m.kind === 'Semantic').length);
   readonly selectedCount = computed(() => this.memories().length);
   readonly totalUses = computed(() => this.memories().reduce((n, m) => n + m.uses, 0));

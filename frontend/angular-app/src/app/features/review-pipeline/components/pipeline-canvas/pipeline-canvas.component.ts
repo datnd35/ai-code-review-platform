@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 
 import { PipelineEdge, PipelineNode, ViewportState } from '../../models/pipeline.models';
 import { PipelineNodeComponent } from '../pipeline-node/pipeline-node.component';
@@ -32,6 +32,7 @@ export class PipelineCanvasComponent {
     @Input({ required: true }) viewport!: ViewportState;
     @Input() selectedNodeId: string | null = null;
     @Input() connectingFromNodeId: string | null = null;
+    @ViewChild('surface') private surface?: ElementRef<HTMLElement>;
 
     @Output() readonly nodeSelect = new EventEmitter<string | null>();
     @Output() readonly nodeDelete = new EventEmitter<string>();
@@ -43,11 +44,11 @@ export class PipelineCanvasComponent {
     private dragState: NodeDragState | null = null;
     private panState: PanState | null = null;
 
-    readonly worldTransform = computed(
-        () => `translate(${this.viewport.panX}px, ${this.viewport.panY}px) scale(${this.viewport.zoom})`,
-    );
+    worldTransform(): string {
+        return `translate(${this.viewport.panX}px, ${this.viewport.panY}px) scale(${this.viewport.zoom})`;
+    }
 
-    readonly canvasSize = computed(() => {
+    canvasSize(): { width: number; height: number } {
         if (this.nodes.length === 0) {
             return { width: 1600, height: 820 };
         }
@@ -58,9 +59,9 @@ export class PipelineCanvasComponent {
             width: Math.max(1600, maxX + 220),
             height: Math.max(820, maxY + 120),
         };
-    });
+    }
 
-    readonly connectionHint = computed(() => {
+    connectionHint(): string {
         if (!this.connectingFromNodeId) {
             return '';
         }
@@ -71,11 +72,22 @@ export class PipelineCanvasComponent {
         }
 
         return `Connecting from ${source.name}. Click another node input handle to complete.`;
-    });
+    }
+
+    fitViewport(): ViewportState | null {
+        const surface = this.surface?.nativeElement;
+        if (!surface || !this.nodes.length) return null;
+        const left = Math.min(...this.nodes.map(node => node.x));
+        const top = Math.min(...this.nodes.map(node => node.y));
+        const width = Math.max(...this.nodes.map(node => node.x + 220)) - left;
+        const height = Math.max(...this.nodes.map(node => node.y + 120)) - top;
+        const zoom = Math.min(1, Math.max(.15, Math.min((surface.clientWidth - 32) / width, (surface.clientHeight - 32) / height)));
+        return { zoom, panX: 16 - left * zoom, panY: 16 - top * zoom };
+    }
 
     onSurfacePointerDown(event: PointerEvent): void {
         const target = event.target as HTMLElement;
-        if (!target.classList.contains('canvas-surface')) {
+        if (!target.classList.contains('canvas-surface') && !target.classList.contains('canvas-world')) {
             return;
         }
 

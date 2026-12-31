@@ -1,58 +1,82 @@
-<section class="workspace-panel analytics-page">
-    <header>
-        <p class="kicker">WORKSPACE / ANALYTICS</p>
-        <h1>Analytics</h1>
-        <p class="summary">Track pull request reviews, findings and repository activity across your workspace.</p>
-    </header>
-
-    @if (loading()) {
-    <section class="loading-box"><app-loading message="Loading analytics…" [centered]="true"></app-loading></section>
-    } @else {
-    <nav class="analytics-tabs" role="tablist" aria-label="Analytics sections">
-        <button type="button" role="tab" [attr.aria-selected]="analyticsTab() === 'PR Reviews'"
-            [class.active]="analyticsTab() === 'PR Reviews'" (click)="analyticsTab.set('PR Reviews')">PR Reviews</button>
-        <button type="button" role="tab" [attr.aria-selected]="analyticsTab() === 'Bugs Caught'"
-            [class.active]="analyticsTab() === 'Bugs Caught'" (click)="analyticsTab.set('Bugs Caught')">Bugs Caught</button>
-        <button type="button" role="tab" [attr.aria-selected]="analyticsTab() === 'Usage'"
-            [class.active]="analyticsTab() === 'Usage'" (click)="analyticsTab.set('Usage')">Usage</button>
+<section class="analytics-page">
+  <header class="page-head">
+    <div><h1>Analytics</h1><p>Review activity and findings across your workspace.</p></div>
+    <button type="button" class="export" [disabled]="loading() || !!error() || !rows().length" (click)="exportCsv()">Export CSV</button>
+  </header>
+  <div class="toolbar">
+    <nav class="tabs" aria-label="Analytics sections">
+      @for (section of ['PR Reviews', 'Bugs Caught', 'Usage']; track section) {
+        <button type="button" [class.active]="tab() === section" [attr.aria-current]="tab() === section ? 'page' : null"
+          (click)="tab.set($any(section))">{{ section }}</button>
+      }
     </nav>
-
-    @if (analyticsTab() === 'PR Reviews') {
-    <section class="summary-grid" aria-label="Pull request review overview">
-        <article><p class="card-label">Pull requests</p><p class="card-value">{{ pullRequestSummary().total }}</p><p class="card-sub">{{ pullRequestSummary().open }} open</p></article>
-        <article><p class="card-label">Reviews</p><p class="card-value">{{ reviewedPullRequests() }}</p><p class="card-sub">With a recorded AI review</p></article>
-        <article><p class="card-label">Findings</p><p class="card-value">{{ pullRequestSummary().failed + pullRequestSummary().warnings }}</p><p class="card-sub">Failed checks and warnings</p></article>
-        <article><p class="card-label">Repositories</p><p class="card-value">{{ repositoryStats().totalRepositories }}</p><p class="card-sub">{{ repositoryStats().activeRepositories }} active</p></article>
-    </section>
-
-    <div class="grid">
-        <article><div class="panel-heading"><div><h2>Top repositories by review count</h2><p>Repositories with the most pull request activity.</p></div></div>
-            @if (topRepositories().length === 0) { <p>No repository activity yet.</p> } @else {
-            <ul class="list">@for (repo of topRepositories(); track repo.id) {<li><span>{{ repo.fullName }}</span><strong>{{ repo.pullRequestCount }} PRs</strong></li>}</ul>
-            }
-            <a routerLink="/repositories" class="link">Manage repositories →</a>
-        </article>
-        <article><div class="panel-heading"><div><h2>Recent review findings</h2><p>Pull requests with failed checks or warnings.</p></div></div>
-            @if (latestAlerts().length === 0) { <p>No findings in recent runs.</p> } @else {
-            <ul class="list">@for (alert of latestAlerts(); track alert.id) {<li><div><p class="item-title">#{{ alert.number }} · {{ alert.title }}</p><p class="item-meta">{{ alert.repository }} · {{ formatDate(alert.updatedAt) }}</p></div><strong>{{ alert.resultFailed }} failed · {{ alert.resultWarnings }} warnings</strong></li>}</ul>
-            }
-            <a routerLink="/review-history" class="link">Open review history →</a>
-        </article>
+    <label class="period">Period
+      <select [value]="period()" (change)="changePeriod($any($event.target).value)">
+        <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+      </select>
+    </label>
+  </div>
+  @if (loading()) {
+    <div class="notice" role="status">Loading analytics…</div>
+  } @else if (error()) {
+    <div class="notice" role="alert">{{ error() }} <button type="button" (click)="retry()">Retry</button></div>
+  } @else if (tab() === 'Usage') {
+    <div class="notice"><h2>Usage</h2><p>Token and credit metrics are unavailable until the billing API is connected.</p><a routerLink="/models">View models →</a></div>
+  } @else {
+    <h2 class="section-heading">Overview</h2>
+    <div class="metrics">
+      @if (tab() === 'PR Reviews') {
+        <article><span>Pull requests</span><strong>{{ rows().length }}</strong></article>
+        <article><span>Reviewed PRs</span><strong>{{ reviewed().length }}</strong></article>
+        <article><span>Findings</span><strong>{{ findings() }}</strong></article>
+        <article><span>Avg. review time</span><strong>{{ formatDuration(duration()) }}</strong></article>
+      } @else {
+        <article><span>Findings</span><strong>{{ findings() }}</strong></article>
+        <article><span>Failed checks</span><strong>{{ rows().length ? findings() - warnings() : 0 }}</strong></article>
+        <article><span>Warnings</span><strong>{{ warnings() }}</strong></article>
+        <article><span>PRs with findings</span><strong>{{ findingPrCount() }}</strong></article>
+      }
     </div>
-    } @else if (analyticsTab() === 'Bugs Caught') {
-    <section class="summary-grid" aria-label="Findings summary">
-        <article><p class="card-label">Failed checks</p><p class="card-value">{{ pullRequestSummary().failed }}</p><p class="card-sub">Across synced pull requests</p></article>
-        <article><p class="card-label">Warnings</p><p class="card-value">{{ pullRequestSummary().warnings }}</p><p class="card-sub">Review findings to inspect</p></article>
-        <article><p class="card-label">Passed checks</p><p class="card-value">{{ pullRequestSummary().passed }}</p><p class="card-sub">Latest recorded reviews</p></article>
-        <article><p class="card-label">Skipped checks</p><p class="card-value">{{ pullRequestSummary().skipped }}</p><p class="card-sub">Not applicable to the change</p></article>
-    </section>
-    <article class="findings-panel"><h2>Pull requests with findings</h2>
-        @if (latestAlerts().length === 0) { <p>No findings were returned by recent reviews.</p> } @else {
-        <ul class="list">@for (alert of latestAlerts(); track alert.id) {<li><div><p class="item-title">#{{ alert.number }} · {{ alert.title }}</p><p class="item-meta">{{ alert.repository }} · {{ formatDate(alert.updatedAt) }}</p></div><strong>{{ alert.resultFailed }} failed · {{ alert.resultWarnings }} warnings</strong></li>}</ul>
+    <h2 class="section-heading">Breakdown</h2>
+    <div class="charts">
+      @for (chart of charts(); track chart.metric) {
+        @if (tab() === 'PR Reviews' || chart.metric === 'findings') {
+          <article class="chart-card">
+            <h3>{{ chart.metric === 'reviews' ? 'Reviewed PRs' : chart.metric === 'findings' ? 'Findings' : 'Avg. review time' }}</h3>
+            <strong class="chart-total">{{ chart.metric === 'reviews' ? reviewed().length : chart.metric === 'findings' ? findings() : formatDuration(duration()) }}</strong>
+            @if (chart.hasData) {
+              <div class="plot" role="img" [attr.aria-label]="chart.metric + ' by PR update date'">
+                @for (point of chart.values; track $index) {
+                  <span class="bar" [style.height.%]="point.height" [attr.title]="point.date + ': ' + point.value"></span>
+                }
+              </div>
+              <div class="axis"><span>{{ chart.values[0].date }}</span><span>{{ chart.values[chart.values.length - 1].date }}</span></div>
+            } @else {
+              <div class="empty-chart">No data for this period</div>
+            }
+          </article>
         }
-    </article>
-    } @else {
-    <section class="usage-empty"><div class="usage-icon">↗</div><h2>Usage metrics are not connected</h2><p>Token and credit usage will appear here when the billing metrics API is available.</p><a routerLink="/models" class="link">View model configuration →</a></section>
-    }
-    }
+      }
+    </div>
+    <div class="lists">
+      <article class="list-card">
+        <h3>Top repositories</h3><p>By reviewed PRs in this period</p>
+        @if (repositories().length) {
+          <ul>@for (repo of repositories(); track repo.name) { <li><span>{{ repo.name }}</span><b>{{ repo.count }} PRs</b></li> }</ul>
+        } @else { <p class="empty">No reviewed PRs in this period.</p> }
+        <a routerLink="/repositories">Manage repositories →</a>
+      </article>
+      <article class="list-card">
+        <h3>Recent findings</h3><p>PRs with failed checks or warnings</p>
+        @if (alerts().length) {
+          <ul>@for (pr of alerts(); track pr.id) {
+            <li><div><span>#{{ pr.number }} · {{ pr.title }}</span><small>{{ pr.repository }} · {{ formatDate(pr.updatedAt) }}</small></div>
+              <b>{{ pr.resultFailed }} failed · {{ pr.resultWarnings }} warnings</b></li>
+          }</ul>
+        } @else { <p class="empty">No findings in this period.</p> }
+        <a routerLink="/review-history">Open review history →</a>
+      </article>
+    </div>
+    <p class="note">Grouped by PR update date. Metrics use the latest recorded review for each PR.</p>
+  }
 </section>

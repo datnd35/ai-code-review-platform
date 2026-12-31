@@ -27,7 +27,7 @@ export class AppComponent {
     readonly primaryMenuItems: MenuItem[] = [
         { label: 'Code Review', route: '/pull-requests', icon: '⑂', description: 'Pull request inbox and AI reviews' },
         { label: 'Security', route: '/evaluations', icon: '♢', description: 'Security detection suites and quality checks' },
-        { label: 'TREX Flows', route: '/review-pipeline', icon: '⇢', description: 'Review pipeline and execution flow' },
+        { label: 'Review Workflow', route: '/review-pipeline', icon: '⇢', description: 'Configure review steps and inspect executions' },
         { label: 'Memory', route: '/knowledge-memory', icon: '⌘', description: 'Review context, rules and reusable knowledge' },
         { label: 'Knowledge Base', route: '/dependency-graph', icon: '▱', description: 'Repository graph and codebase context' },
         { label: 'Analytics', route: '/dashboard', icon: '↗', description: 'Workspace activity and review metrics' },

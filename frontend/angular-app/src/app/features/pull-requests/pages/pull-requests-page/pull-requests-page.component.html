@@ -1,6 +1,6 @@
 <section class="pull-requests-page inbox-page">
     <header class="review-page-heading">
-        <h1>Code Review</h1>
+        <div><h1>Code Review</h1><p>Review and manage pull requests.</p></div>
         <button type="button" class="sync-button" (click)="syncData()" [disabled]="syncing()" aria-live="polite">
             <span class="sync-icon" [class.spinning]="syncing()" aria-hidden="true">↻</span>
             {{ syncing() ? 'Syncing…' : 'Sync pull requests' }}
@@ -10,11 +10,11 @@
     <section class="filter-row" aria-label="Filter pull requests">
         <label class="search-box">
             <span aria-hidden="true">⌕</span>
-            <input [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Search pull requests…" />
+            <input [ngModel]="query()" (ngModelChange)="query.set($event)" aria-label="Search pull requests" placeholder="Search pull requests…" />
         </label>
         <button type="button" class="filter-trigger" [class.active]="filterMenuOpen()"
             [attr.aria-expanded]="filterMenuOpen()" (click)="toggleFilterMenu()">
-            <span aria-hidden="true">☷</span> Add more filters…
+            <span aria-hidden="true">☷</span> Filters
         </button>
         <div class="state-switch" role="tablist" aria-label="Pull request state">
             <button type="button" role="tab" [attr.aria-selected]="statusFilter() === 'OPEN'"
@@ -62,7 +62,7 @@
     }
 
     <section class="suggested-row" aria-label="Suggested filters">
-        <span class="suggested-label">Suggested</span>
+        <span class="suggested-label">Quick filters</span>
         <button type="button" class="suggestion" [class.selected]="queueFilter() === 'NEEDS_REVIEW'"
             (click)="selectQueue(queueFilter() === 'NEEDS_REVIEW' ? 'ALL' : 'NEEDS_REVIEW')">
             <span class="suggestion-key">review is</span> not reviewed
@@ -95,8 +95,8 @@
     }
 
     <section class="list-meta">
-        <p><strong>{{ selectedCount() }}</strong> selected <span class="meta-divider">·</span> {{ summaryText() }}</p>
-        <p class="sync-state"><i></i> Synced {{ lastUpdatedLabel() }}</p>
+        <p>{{ summaryText() }} @if (selectedCount()) { <span class="meta-divider">·</span> <strong>{{ selectedCount() }} selected</strong> <button type="button" class="clear-filters" (click)="clearSelection()">Clear selection</button> }</p>
+        @if (lastSyncedAt(); as synced) { <p class="sync-state"><i></i> Last sync {{ lastUpdatedLabel() }}</p> }
     </section>
 
     @if (error()) {
@@ -115,7 +115,7 @@
                 <tr>
                     <th class="select-column"><input type="checkbox" [checked]="allVisibleSelected()" (change)="toggleAllVisible()" aria-label="Select all visible pull requests" /></th>
                     <th class="col-pr">Pull request</th>
-                    <th class="col-review">Merge status</th>
+                    <th class="col-review">AI review</th>
                     <th class="col-action">Actions</th>
                 </tr>
             </thead>
@@ -124,7 +124,7 @@
                 <tr class="inbox-row" [class.row-selected]="selectedIds().includes(pr.id)">
                     <td class="select-column"><input type="checkbox" [checked]="selectedIds().includes(pr.id)"
                         (change)="toggleSelected(pr.id)" [attr.aria-label]="'Select pull request ' + pr.number + ': ' + pr.title" /></td>
-                    <td>
+                    <td class="pr-column">
                         <div class="pr-cell">
                             <button type="button" class="expand" (click)="toggleExpanded(pr.id)"
                                 [attr.aria-label]="isExpanded(pr.id) ? 'Collapse pull request details' : 'Expand pull request details'"
@@ -139,7 +139,7 @@
                             </div>
                         </div>
                     </td>
-                    <td>
+                    <td class="review-column">
                         <div class="review-state-wrap">
                             <span class="status-dot" [class.pending]="getReviewStatusClass(pr) === 'pending'" [class.running]="getReviewStatusClass(pr) === 'running'"
                                 [class.completed]="getReviewStatusClass(pr) === 'completed'" [class.partial]="getReviewStatusClass(pr) === 'partial'"
@@ -148,18 +148,18 @@
                                 <span class="review-state" [class.pending]="getReviewStatusClass(pr) === 'pending'" [class.running]="getReviewStatusClass(pr) === 'running'"
                                     [class.completed]="getReviewStatusClass(pr) === 'completed'" [class.partial]="getReviewStatusClass(pr) === 'partial'"
                                     [class.failed]="getReviewStatusClass(pr) === 'failed'">{{ getReviewStatusLabel(pr) }}</span>
-                                @if (pr.latestReviewId) { <span class="review-subtext">{{ pr.resultWarnings }} findings · {{ formatDuration(pr.latestDurationSec) }}</span> }
+                                @if (pr.latestReviewId) { <span class="review-subtext">{{ pr.resultFailed + pr.resultWarnings }} findings · {{ formatDuration(pr.latestDurationSec) }}</span> }
                             </div>
                         </div>
                     </td>
-                    <td class="action-cell">
+                    <td class="action-cell"><div class="row-actions">
                         @if (pr.latestReviewId) {
                         <button type="button" class="button-secondary" (click)="openReview(pr)">Open review <span aria-hidden="true">↗</span></button>
                         } @else {
                         <button type="button" class="button-secondary" (click)="runAiReview(pr)" [disabled]="!canRunAiReview(pr)">{{ isReviewCreating(pr.id) ? 'Starting…' : 'Review' }}</button>
                         }
                         @if (pr.pullRequestUrl) { <a class="github-link" [href]="pr.pullRequestUrl" target="_blank" rel="noopener noreferrer">GitHub ↗</a> }
-                    </td>
+                    </div></td>
                 </tr>
                 @if (isExpanded(pr.id)) {
                 <tr class="detail-row"><td></td><td colspan="3"><div class="detail-box">

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewChild, computed, signal } from '@angular/core';
 
 import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import { NodeTemplate, ViewportState } from '../../models/pipeline.models';
@@ -25,13 +25,12 @@ import { PipelineToolbarComponent } from '../../components/pipeline-toolbar/pipe
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReviewPipelinePageComponent {
+    @ViewChild(PipelineCanvasComponent) private canvas?: PipelineCanvasComponent;
     readonly connectingFromNodeId = signal<string | null>(null);
+    readonly showExecution = signal(false);
 
     readonly nodeCount = computed(() => this.pipelineService.nodes().length);
-    readonly aiNodeCount = computed(() => this.pipelineService.nodes().filter((node) => node.category === 'AI').length);
     readonly connectionCount = computed(() => this.pipelineService.edges().length);
-    readonly completedNodeCount = computed(() => Object.values(this.pipelineService.executionState().nodeResults)
-        .filter((result) => result.status === 'success').length);
 
     readonly statusLabel = computed(() => {
         switch (this.pipelineService.pipelineStatus()) {
@@ -58,6 +57,12 @@ export class ReviewPipelinePageComponent {
 
     runPipeline(): void {
         this.pipelineService.executePipeline();
+        this.openExecutionHistory();
+    }
+
+    fitCanvas(): void {
+        const viewport = this.canvas?.fitViewport();
+        if (viewport) this.pipelineService.updateViewport(viewport);
     }
 
     openNodeLibrary(): void {
@@ -143,6 +148,8 @@ export class ReviewPipelinePageComponent {
     }
 
     openExecutionHistory(): void {
+        this.showExecution.set(true);
         this.pipelineService.setExecutionTab('overview');
+        requestAnimationFrame(() => document.getElementById('workflow-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
 }

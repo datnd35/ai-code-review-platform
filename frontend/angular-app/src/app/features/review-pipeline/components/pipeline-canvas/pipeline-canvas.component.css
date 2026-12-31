@@ -57,3 +57,7 @@
 .node-wrap {
   position: absolute;
 }
+
+:host { display: block; height: 100%; }
+.canvas-shell { height: 100%; }
+.canvas-surface { overflow: hidden; }

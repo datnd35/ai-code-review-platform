@@ -96,7 +96,7 @@ export class ReviewPipelineService {
     }
 
     zoomOut(): void {
-        this.viewport.update((viewport) => ({ ...viewport, zoom: Math.max(0.35, viewport.zoom - 0.1) }));
+        this.viewport.update((viewport) => ({ ...viewport, zoom: Math.max(0.15, viewport.zoom - 0.1) }));
     }
 
     fitView(): void {

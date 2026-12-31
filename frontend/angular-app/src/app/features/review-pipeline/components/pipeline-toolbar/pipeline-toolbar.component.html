@@ -1,21 +1,15 @@
-<section class="toolbar">
-    <div class="group">
-        <button type="button" class="ghost" (click)="addNode.emit()">+ Add Node</button>
+<div class="toolbar" aria-label="Workflow tools">
+  <button type="button" (click)="addNode.emit()">Add step</button>
+  <button type="button" (click)="fitView.emit()">Fit view</button>
+  <details #moreMenu>
+    <summary>More</summary>
+    <div class="menu">
+      <button type="button" [disabled]="!canUndo" (click)="undo.emit(); moreMenu.open = false">Undo</button>
+      <button type="button" [disabled]="!canRedo" (click)="redo.emit(); moreMenu.open = false">Redo</button>
+      <button type="button" (click)="zoomIn.emit(); moreMenu.open = false">Zoom in</button>
+      <button type="button" (click)="zoomOut.emit(); moreMenu.open = false">Zoom out</button>
+      <button type="button" (click)="autoLayout.emit(); moreMenu.open = false">Auto layout</button>
+      <button type="button" (click)="executionHistory.emit(); moreMenu.open = false">Execution history</button>
     </div>
-
-    <div class="group">
-        <button type="button" class="ghost" (click)="undo.emit()" [disabled]="!canUndo">Undo</button>
-        <button type="button" class="ghost" (click)="redo.emit()" [disabled]="!canRedo">Redo</button>
-    </div>
-
-    <div class="group">
-        <button type="button" class="ghost" (click)="zoomIn.emit()">Zoom In</button>
-        <button type="button" class="ghost" (click)="zoomOut.emit()">Zoom Out</button>
-        <button type="button" class="ghost" (click)="fitView.emit()">Fit View</button>
-    </div>
-
-    <div class="group">
-        <button type="button" class="ghost" (click)="autoLayout.emit()">Auto Layout</button>
-        <button type="button" class="ghost" (click)="executionHistory.emit()">Execution History</button>
-    </div>
-</section>
+  </details>
+</div>

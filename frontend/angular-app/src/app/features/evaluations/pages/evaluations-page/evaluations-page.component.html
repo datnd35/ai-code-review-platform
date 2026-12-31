@@ -1,9 +1,59 @@
-<div class="eval-page">
-<header class="page-head"><div><div class="eyebrow">SECURITY / REVIEW COVERAGE</div><h1>Security</h1><p>Review security detection coverage, inspect regressions and compare recent checks.</p></div><button class="primary-btn" (click)="tab.set('New evaluation')">＋ New security check</button></header>
-<section class="stats"><article><span>Security checks · 7d</span><strong>42</strong><small class="positive">↑ 12% this week</small></article><article><span>Checks passing</span><strong>88.4<em>%</em></strong><small class="positive">+3.2% vs last week</small></article><article><span>Detection score</span><strong>89<em>/100</em></strong><small>Across 4 review suites</small></article><article><span>Regression alerts</span><strong>3</strong><small class="warning">Needs investigation</small></article></section>
-<nav class="eval-tabs"><button [class.active]="tab()==='Runs'" (click)="tab.set('Runs')">Overview</button><button [class.active]="tab()==='Datasets'" (click)="tab.set('Datasets')">Radar</button><button [class.active]="tab()==='Criteria'" (click)="tab.set('Criteria')">Rules &amp; criteria</button><button [class.active]="tab()==='New evaluation'" (click)="tab.set('New evaluation')">＋ New check</button></nav>
-@if(tab()==='Runs'){<section class="content-card"><div class="card-head"><div><h2>Recent security checks</h2><p>Review detection results, regressions and coverage across recent pull requests.</p></div><div class="controls"><input placeholder="Search security checks…" [value]="search()" (input)="search.set($any($event.target).value)"><select [value]="filter()" (change)="filter.set($any($event.target).value)"><option>All statuses</option><option>Passed</option><option>Failed</option><option>Running</option></select></div></div><div class="table-wrap"><table><thead><tr><th>SECURITY CHECK</th><th>STATUS</th><th>DETECTION SCORE</th><th>CASES PASSED</th><th>DURATION</th><th>LAST RUN</th><th></th></tr></thead><tbody>@for(run of visible();track run.id){<tr (click)="selected.set(run)" [class.active]="selected()?.id===run.id"><td><b>{{run.name}}</b><small>{{run.target}} · <code>{{run.id}}</code></small></td><td><span class="status" [class.failed]="run.status==='Failed'" [class.running]="run.status==='Running'">● {{run.status}}</span></td><td><div class="score"><b>{{run.score}}<small>/100</small></b><div class="score-track"><span [style.width.%]="run.score"></span></div></div></td><td>{{run.passed}} / {{run.tests}} <small>passed</small></td><td>{{run.duration}}</td><td>{{run.date}}</td><td>›</td></tr>}</tbody></table></div><footer class="table-foot">Showing {{visible().length}} security checks <span>Demo data · Results are illustrative</span></footer></section>
-<section class="content-card suite-card"><div class="card-head"><div><h2>Review suites</h2><p>Reusable quality and security checks for the AI Code Review pipeline.</p></div><button class="outline-btn" (click)="tab.set('New evaluation')">＋ Create suite</button></div><div class="suite-grid"><article><div class="suite-icon purple">✦</div><div><b>Review quality</b><small>Correctness · Relevance · Actionability</small><span class="suite-meta">24 test cases <i>● Active</i></span></div></article><article><div class="suite-icon orange">⌘</div><div><b>Security detection</b><small>Vulnerability detection and severity</small><span class="suite-meta">18 test cases <i>● Active</i></span></div></article><article><div class="suite-icon blue">⇄</div><div><b>Regression benchmark</b><small>Compare output against baseline</small><span class="suite-meta">30 test cases <i>● Active</i></span></div></article></div></section>
-@if(selected();as run){<section class="detail-card"><div class="card-head"><div><div class="eyebrow">RUN DETAIL</div><h2>{{run.name}}</h2><p>{{run.target}} · {{run.id}}</p></div><button class="outline-btn" (click)="selected.set(null)">Close ×</button></div><div class="detail-metrics"><div><small>Quality score</small><strong>{{run.score}}/100</strong></div><div><small>Passed cases</small><strong>{{run.passed}} / {{run.tests}}</strong></div><div><small>Duration</small><strong>{{run.duration}}</strong></div></div><p class="detail-note">Run detail preview · Connect evaluation API to view per-case outputs, grader feedback and failure reasons.</p></section>}}
-@else if(tab()==='Datasets'){<section class="content-card"><div class="card-head"><div><h2>Security Radar</h2><p>Security-focused review checks and their latest regression results.</p></div><span class="status">{{securityRuns().length}} tracked check</span></div><div class="suite-grid">@for(run of securityRuns();track run.id){<article class="radar-run" (click)="selected.set(run)"><div class="suite-icon orange">♢</div><div><b>{{run.name}}</b><small>{{run.target}}</small><span class="suite-meta"><i [class.warning]="run.status==='Failed'">● {{run.status}}</i> · score {{run.score}}/100 · {{run.date}}</span></div><span class="radar-arrow">↗</span></article>} @empty {<p class="empty-config">No security checks match the current workspace.</p>}</div></section>@if(selected();as run){<section class="detail-card"><div class="card-head"><div><div class="eyebrow">SECURITY CHECK</div><h2>{{run.name}}</h2><p>{{run.target}} · {{run.id}}</p></div><button class="outline-btn" (click)="selected.set(null)">Close ×</button></div><div class="detail-metrics"><div><small>Detection score</small><strong>{{run.score}}/100</strong></div><div><small>Passed cases</small><strong>{{run.passed}} / {{run.tests}}</strong></div><div><small>Last run</small><strong>{{run.date}}</strong></div></div><p class="detail-note">Per-finding Radar results can be connected to the security review API.</p></section>}}
-@else{<section class="content-card empty-config"><div class="suite-icon purple">✦</div><h2>{{tab()}}</h2><p>Configure security review datasets, graders and quality thresholds for your AI Code Review workspace.</p><button class="primary-btn" (click)="tab.set('Runs')">Back to overview</button></section>}</div>
+<section class="security-page">
+  <header class="page-head">
+    <div><h1>Security</h1><p>Inspect security checks and review their results.</p></div>
+    <button class="primary" type="button" (click)="openDraft()">New check</button>
+  </header>
+
+  @if (showDraft()) {
+    <form class="draft-form" (submit)="$event.preventDefault(); saveDraft()">
+      <h2>New security check</h2>
+      <label>Check name <input required [value]="draftName()" (input)="draftName.set($any($event.target).value)" placeholder="e.g. Authorization rules" /></label>
+      <label>Target <input required [value]="draftTarget()" (input)="draftTarget.set($any($event.target).value)" placeholder="Repository or pull request" /></label>
+      <p>Drafts are kept in this page session.</p>
+      <div class="actions"><button type="button" (click)="showDraft.set(false)">Cancel</button><button class="primary" type="submit" [disabled]="!draftName().trim() || !draftTarget().trim()">Save draft</button></div>
+    </form>
+  }
+
+  <nav class="tabs" aria-label="Security sections">
+    <button type="button" [class.active]="tab() === 'checks'" (click)="setTab('checks')">Checks</button>
+    <button type="button" [class.active]="tab() === 'radar'" (click)="setTab('radar')">Radar</button>
+    <button type="button" [class.active]="tab() === 'rules'" (click)="setTab('rules')">Rules</button>
+  </nav>
+
+  @if (tab() !== 'rules') {
+    <section class="checks-card">
+      <div class="card-head">
+        <div><h2>{{ tab() === 'radar' ? 'Security Radar' : 'Recent checks' }}</h2><p>{{ visible().length }} checks</p></div>
+        <div class="controls">
+          <input aria-label="Search checks" placeholder="Search checks…" [value]="search()" (input)="search.set($any($event.target).value)" />
+          <select aria-label="Filter status" [value]="filter()" (change)="filter.set($any($event.target).value)">
+            <option>All statuses</option><option>Passed</option><option>Failed</option><option>Running</option><option>Draft</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Check</th><th>Status</th><th>Score</th><th>Last run</th></tr></thead>
+          <tbody>
+            @for (run of visible(); track run.id) {
+              <tr [class.active]="selected()?.id === run.id">
+                <td><button class="check-name" type="button" (click)="selected.set(selected()?.id === run.id ? null : run)">{{ run.name }}</button><small>{{ run.target }}</small></td>
+                <td><span class="status" [class.failed]="run.status === 'Failed'" [class.running]="run.status === 'Running'" [class.draft]="run.status === 'Draft'">{{ run.status }}</span></td>
+                <td>{{ run.score === null ? '—' : run.score + '/100' }}</td><td>{{ run.date }}</td>
+              </tr>
+            } @empty { <tr><td colspan="4" class="empty">No checks match your filters.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+      <footer>Sample results · Drafts are stored in this session</footer>
+    </section>
+    @if (selected(); as run) {
+      <aside class="detail">
+        <div class="card-head"><div><h2>{{ run.name }}</h2><p>{{ run.target }}</p></div><button type="button" (click)="selected.set(null)">Close</button></div>
+        <div class="detail-values"><span>Status <b>{{ run.status }}</b></span><span>Cases passed <b>{{ run.status === 'Draft' ? '—' : run.passed + ' / ' + run.tests }}</b></span><span>Duration <b>{{ run.duration }}</b></span></div>
+      </aside>
+    }
+  } @else {
+    <section class="checks-card empty-rules"><h2>Security rules</h2><p>No rule configuration is available in this workspace.</p></section>
+  }
+</section>

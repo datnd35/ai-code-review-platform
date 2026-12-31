@@ -1,9 +1,7 @@
-<div class="app-shell" [class.chat-collapsed]="chatDockService.isCollapsed()"
-    [class.sidebar-collapsed]="sidebarCollapsed() && !sidebarDrawerOpen()">
+<div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed() && !sidebarDrawerOpen()">
     <header class="mobile-topbar">
         <button type="button" class="mobile-btn" (click)="toggleSidebarDrawer()" aria-label="Open navigation">☰</button>
         <p>AI Code Review</p>
-        <button type="button" class="mobile-btn" (click)="toggleChatDrawer()">Ask AI</button>
     </header>
 
     <aside class="sidebar" [class.collapsed]="sidebarCollapsed()" [class.mobile-open]="sidebarDrawerOpen()">
@@ -67,15 +65,4 @@
         </main>
     </section>
 
-    @if (!chatDockService.isCollapsed()) {
-    <section class="dock-column" [class.mobile-open]="chatDrawerOpen()">
-        <app-ai-chat-dock />
-    </section>
-    }
-
-    @if (chatDockService.isCollapsed()) {
-    <button type="button" class="chat-fab" (click)="openChatDock()" aria-label="Open AI chat">
-        <span class="chat-fab-icon">✳</span><span>Ask AI</span>
-    </button>
-    }
 </div>

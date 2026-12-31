@@ -26,7 +26,6 @@ import { PipelineToolbarComponent } from '../../components/pipeline-toolbar/pipe
 })
 export class ReviewPipelinePageComponent {
     @ViewChild(PipelineCanvasComponent) private canvas?: PipelineCanvasComponent;
-    readonly connectingFromNodeId = signal<string | null>(null);
     readonly showExecution = signal(false);
 
     readonly nodeCount = computed(() => this.pipelineService.nodes().length);
@@ -60,6 +59,14 @@ export class ReviewPipelinePageComponent {
         this.openExecutionHistory();
     }
 
+    connectNodes(event: { sourceId: string; targetId: string }): void {
+        this.pipelineService.connectNodes(event.sourceId, event.targetId);
+    }
+
+    moveNodes(events: { nodeId: string; x: number; y: number }[]): void {
+        this.pipelineService.moveNodes(events);
+    }
+
     fitCanvas(): void {
         const viewport = this.canvas?.fitViewport();
         if (viewport) this.pipelineService.updateViewport(viewport);
@@ -85,31 +92,6 @@ export class ReviewPipelinePageComponent {
     removeNode(nodeId: string): void {
         this.pipelineService.deleteNode(nodeId);
 
-        if (this.connectingFromNodeId() === nodeId) {
-            this.connectingFromNodeId.set(null);
-        }
-    }
-
-    startConnection(sourceNodeId: string): void {
-        this.connectingFromNodeId.set(sourceNodeId);
-    }
-
-    completeConnection(targetNodeId: string): void {
-        const sourceNodeId = this.connectingFromNodeId();
-        if (!sourceNodeId) {
-            return;
-        }
-
-        this.pipelineService.connectNodes(sourceNodeId, targetNodeId);
-        this.connectingFromNodeId.set(null);
-    }
-
-    cancelConnection(): void {
-        this.connectingFromNodeId.set(null);
-    }
-
-    moveNode(event: { nodeId: string; x: number; y: number }): void {
-        this.pipelineService.moveNode(event.nodeId, event.x, event.y);
     }
 
     updateSelectedNodeConfig(configPatch: Record<string, unknown>): void {
@@ -142,7 +124,6 @@ export class ReviewPipelinePageComponent {
         }
 
         if (event.key === 'Escape') {
-            this.cancelConnection();
             this.selectNode(null);
         }
     }

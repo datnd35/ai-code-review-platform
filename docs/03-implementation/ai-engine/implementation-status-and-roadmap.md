@@ -199,6 +199,13 @@ Mỗi finding cần có:
 
 ---
 
+## 7.1) Phase tiếp theo: Smart Context
+
+Để phát hiện lỗi nằm ngoài diff (contract mismatch, caller bị ảnh hưởng) với ít token hơn, xem
+[phase-e-smart-context-impact-analysis-plan.md](./phase-e-smart-context-impact-analysis-plan.md).
+
+---
+
 ## 8) Gợi ý task đầu tiên để bắt đầu ngay
 
 - Tạo `llm/provider.py` + `llm/openai_provider.py`.

@@ -1,188 +1,57 @@
-import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { FCanvasChangeEvent, FCanvasComponent, FCreateConnectionEvent, FFlowModule, FMoveNodesEvent } from '@foblex/flow';
 import { PipelineEdge, PipelineNode, ViewportState } from '../../models/pipeline.models';
-import { PipelineNodeComponent } from '../pipeline-node/pipeline-node.component';
-
-interface NodeDragState {
-    nodeId: string;
-    startClientX: number;
-    startClientY: number;
-    originX: number;
-    originY: number;
-}
-
-interface PanState {
-    startClientX: number;
-    startClientY: number;
-    originPanX: number;
-    originPanY: number;
-}
 
 @Component({
-    selector: 'app-pipeline-canvas',
-    standalone: true,
-    imports: [PipelineNodeComponent],
-    templateUrl: './pipeline-canvas.component.html',
-    styleUrl: './pipeline-canvas.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-pipeline-canvas',
+  standalone: true,
+  imports: [FFlowModule],
+  templateUrl: './pipeline-canvas.component.html',
+  styleUrl: './pipeline-canvas.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PipelineCanvasComponent {
-    @Input({ required: true }) nodes: PipelineNode[] = [];
-    @Input({ required: true }) edges: PipelineEdge[] = [];
-    @Input({ required: true }) viewport!: ViewportState;
-    @Input() selectedNodeId: string | null = null;
-    @Input() connectingFromNodeId: string | null = null;
-    @ViewChild('surface') private surface?: ElementRef<HTMLElement>;
+  @ViewChild(FCanvasComponent) private canvas?: FCanvasComponent;
+  @Input({ required: true }) set nodes(value: PipelineNode[]) {
+    this.viewNodes = value.map(node => ({ node, position: { x: node.x, y: node.y } }));
+  }
+  @Input({ required: true }) edges: PipelineEdge[] = [];
+  @Input({ required: true }) set viewport(value: ViewportState) {
+    this.position = { x: value.panX, y: value.panY };
+    this.scale = value.zoom;
+  }
+  @Input() selectedNodeId: string | null = null;
+  @Output() readonly nodeSelect = new EventEmitter<string | null>();
+  @Output() readonly nodeDelete = new EventEmitter<string>();
+  @Output() readonly nodeMoves = new EventEmitter<{ nodeId: string; x: number; y: number }[]>();
+  @Output() readonly connection = new EventEmitter<{ sourceId: string; targetId: string }>();
+  @Output() readonly viewportChange = new EventEmitter<ViewportState>();
+  viewNodes: { node: PipelineNode; position: { x: number; y: number } }[] = [];
+  private fitted = false;
+  position = { x: 0, y: 0 };
+  scale = 1;
 
-    @Output() readonly nodeSelect = new EventEmitter<string | null>();
-    @Output() readonly nodeDelete = new EventEmitter<string>();
-    @Output() readonly startConnection = new EventEmitter<string>();
-    @Output() readonly completeConnection = new EventEmitter<string>();
-    @Output() readonly nodeMove = new EventEmitter<{ nodeId: string; x: number; y: number }>();
-    @Output() readonly viewportChange = new EventEmitter<ViewportState>();
+  onNodesRendered(): void {
+    if (this.fitted || !this.viewNodes.length) return;
+    this.fitted = true;
+    requestAnimationFrame(() => this.canvas?.fitToScreen({ x: 32, y: 32 }, false, true, 1));
+  }
 
-    private dragState: NodeDragState | null = null;
-    private panState: PanState | null = null;
+  fitViewport(): null {
+    this.canvas?.fitToScreen({ x: 32, y: 32 }, true, true, 1);
+    return null;
+  }
 
-    worldTransform(): string {
-        return `translate(${this.viewport.panX}px, ${this.viewport.panY}px) scale(${this.viewport.zoom})`;
-    }
+  onMove(event: FMoveNodesEvent): void {
+    this.nodeMoves.emit(event.nodes.map(item => ({ nodeId: item.id, x: item.position.x, y: item.position.y })));
+  }
 
-    canvasSize(): { width: number; height: number } {
-        if (this.nodes.length === 0) {
-            return { width: 1600, height: 820 };
-        }
+  onConnection(event: FCreateConnectionEvent): void {
+    if (!event.targetId || !event.sourceId.endsWith(':out') || !event.targetId.endsWith(':in')) return;
+    this.connection.emit({ sourceId: event.sourceId.slice(0, -4), targetId: event.targetId.slice(0, -3) });
+  }
 
-        const maxX = Math.max(...this.nodes.map((node) => node.x + 260));
-        const maxY = Math.max(...this.nodes.map((node) => node.y + 220));
-        return {
-            width: Math.max(1600, maxX + 220),
-            height: Math.max(820, maxY + 120),
-        };
-    }
-
-    connectionHint(): string {
-        if (!this.connectingFromNodeId) {
-            return '';
-        }
-
-        const source = this.nodes.find((node) => node.id === this.connectingFromNodeId);
-        if (!source) {
-            return '';
-        }
-
-        return `Connecting from ${source.name}. Click another node input handle to complete.`;
-    }
-
-    fitViewport(): ViewportState | null {
-        const surface = this.surface?.nativeElement;
-        if (!surface || !this.nodes.length) return null;
-        const left = Math.min(...this.nodes.map(node => node.x));
-        const top = Math.min(...this.nodes.map(node => node.y));
-        const width = Math.max(...this.nodes.map(node => node.x + 220)) - left;
-        const height = Math.max(...this.nodes.map(node => node.y + 120)) - top;
-        const zoom = Math.min(1, Math.max(.15, Math.min((surface.clientWidth - 32) / width, (surface.clientHeight - 32) / height)));
-        return { zoom, panX: 16 - left * zoom, panY: 16 - top * zoom };
-    }
-
-    onSurfacePointerDown(event: PointerEvent): void {
-        const target = event.target as HTMLElement;
-        if (!target.classList.contains('canvas-surface') && !target.classList.contains('canvas-world')) {
-            return;
-        }
-
-        this.nodeSelect.emit(null);
-
-        this.panState = {
-            startClientX: event.clientX,
-            startClientY: event.clientY,
-            originPanX: this.viewport.panX,
-            originPanY: this.viewport.panY,
-        };
-
-        window.addEventListener('pointermove', this.onPointerMove);
-        window.addEventListener('pointerup', this.onPointerUp);
-    }
-
-    onNodeDragStart(event: PointerEvent, nodeId: string): void {
-        event.preventDefault();
-
-        const node = this.nodes.find((item) => item.id === nodeId);
-        if (!node) {
-            return;
-        }
-
-        this.dragState = {
-            nodeId,
-            startClientX: event.clientX,
-            startClientY: event.clientY,
-            originX: node.x,
-            originY: node.y,
-        };
-
-        this.nodeSelect.emit(nodeId);
-
-        window.addEventListener('pointermove', this.onPointerMove);
-        window.addEventListener('pointerup', this.onPointerUp);
-    }
-
-    buildEdgePath(edge: PipelineEdge): string {
-        const source = this.nodes.find((node) => node.id === edge.sourceId);
-        const target = this.nodes.find((node) => node.id === edge.targetId);
-
-        if (!source || !target) {
-            return '';
-        }
-
-        const sourceX = source.x + 220;
-        const sourceY = source.y + 60;
-        const targetX = target.x;
-        const targetY = target.y + 60;
-
-        const controlOffset = Math.max(80, (targetX - sourceX) * 0.4);
-        const c1x = sourceX + controlOffset;
-        const c2x = targetX - controlOffset;
-
-        return `M ${sourceX} ${sourceY} C ${c1x} ${sourceY}, ${c2x} ${targetY}, ${targetX} ${targetY}`;
-    }
-
-    trackByNode(node: PipelineNode): string {
-        return node.id;
-    }
-
-    trackByEdge(edge: PipelineEdge): string {
-        return edge.id;
-    }
-
-    private readonly onPointerMove = (event: PointerEvent): void => {
-        if (this.dragState) {
-            const deltaX = (event.clientX - this.dragState.startClientX) / this.viewport.zoom;
-            const deltaY = (event.clientY - this.dragState.startClientY) / this.viewport.zoom;
-
-            this.nodeMove.emit({
-                nodeId: this.dragState.nodeId,
-                x: this.dragState.originX + deltaX,
-                y: this.dragState.originY + deltaY,
-            });
-            return;
-        }
-
-        if (this.panState) {
-            const deltaX = event.clientX - this.panState.startClientX;
-            const deltaY = event.clientY - this.panState.startClientY;
-
-            this.viewportChange.emit({
-                zoom: this.viewport.zoom,
-                panX: this.panState.originPanX + deltaX,
-                panY: this.panState.originPanY + deltaY,
-            });
-        }
-    };
-
-    private readonly onPointerUp = (): void => {
-        this.dragState = null;
-        this.panState = null;
-        window.removeEventListener('pointermove', this.onPointerMove);
-        window.removeEventListener('pointerup', this.onPointerUp);
-    };
+  onViewport(event: FCanvasChangeEvent): void {
+    this.viewportChange.emit({ zoom: event.scale, panX: event.position.x, panY: event.position.y });
+  }
 }

@@ -149,6 +149,12 @@ export class ReviewPipelineService {
         }
     }
 
+    moveNodes(events: { nodeId: string; x: number; y: number }[]): void {
+        if (!events.length) return;
+        this.captureSnapshot();
+        for (const event of events) this.moveNode(event.nodeId, event.x, event.y);
+    }
+
     moveNode(nodeId: string, x: number, y: number): void {
         this.nodes.update((nodes) =>
             nodes.map((node) =>

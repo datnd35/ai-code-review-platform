@@ -51,3 +51,25 @@ body {
   margin: 0 auto;
   padding: 1.5rem;
 }
+
+/* Workflow connections remain visible even before the optional Foblex theme loads. */
+app-pipeline-canvas f-flow .f-connection .f-connection-path {
+  fill: none;
+  stroke: var(--accent-fg);
+  stroke-width: 2px;
+}
+
+app-pipeline-canvas f-flow .f-connection .f-connection-selection {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12px;
+}
+
+app-pipeline-canvas f-flow .f-connection .f-connection-drag-handle {
+  fill: transparent;
+  stroke: transparent;
+}
+
+app-pipeline-canvas f-flow .f-connection.f-selected .f-connection-path {
+  stroke: var(--ok);
+}

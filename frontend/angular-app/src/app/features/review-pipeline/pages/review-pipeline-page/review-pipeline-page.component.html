@@ -36,9 +36,9 @@
         } @else {
           <app-pipeline-canvas [nodes]="pipelineService.nodes()" [edges]="pipelineService.edges()"
             [viewport]="pipelineService.viewport()" [selectedNodeId]="pipelineService.selectedNodeId()"
-            [connectingFromNodeId]="connectingFromNodeId()" (nodeSelect)="selectNode($event)"
-            (nodeDelete)="removeNode($event)" (startConnection)="startConnection($event)"
-            (completeConnection)="completeConnection($event)" (nodeMove)="moveNode($event)"
+            (nodeSelect)="selectNode($event)"
+            (nodeDelete)="removeNode($event)" (connection)="connectNodes($event)"
+            (nodeMoves)="moveNodes($event)"
             (viewportChange)="updateViewport($event)" />
         }
       </div>

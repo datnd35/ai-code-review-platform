@@ -20,14 +20,16 @@ docs/
 ├── 03-implementation/
 │   ├── project-foundation/
 │   │   └── phase-01-foundation-plan.md
-│   ├── dependency-graph-screen-implementation-plan.md
-│   ├── review-workflow-contract-v1.md
 │   └── ai-engine/
 │       ├── implementation-status-and-roadmap.md
 │       ├── phase-a-core-ai-plan.md
 │       ├── phase-b-tools-context-engineering-plan.md
 │       ├── phase-c-backend-integration-plan.md
-│       └── phase-d-evaluation-observability-guardrails-plan.md
+│       ├── phase-d-evaluation-observability-guardrails-plan.md
+│       └── phase-e-smart-context-impact-analysis-plan.md
+├── 04-market-research/
+│   ├── README.md
+│   └── greptile-architecture-notes.md
 └── 05-guides/
     ├── github-enterprise-import-wizard.md
     └── onedev-pull-request-test-notes.md
@@ -40,8 +42,7 @@ docs/
 - **AI Engine concepts and source module guide:** `01-architecture/ai-engine/`
 - **UI modules and navigation:** `02-product/module-and-navigation-guide.md`
 - **Implementation plans, status, and phase deliverables:** `03-implementation/`
-- **Dependency Graph screen implementation:** `03-implementation/dependency-graph-screen-implementation-plan.md`
-- **Versioned review workflow/API contract:** `03-implementation/review-workflow-contract-v1.md`
+- **Market references for AI code review:** `04-market-research/`
 - **Provider setup and practical guides:** `05-guides/`
 
 ## AI Engine implementation phases
@@ -52,6 +53,7 @@ docs/
 | B | Tools + Context Engineering | Repository tools, selective context and multi-round tool calling |
 | C | Backend Integration | Review job lifecycle, persistence and API integration |
 | D | Evaluation, Observability & Guardrails | Quality metrics, traces, cost tracking and safe execution |
+| E | Smart Context & Impact Analysis | AST + call graph to find issues outside the diff (e.g. contract mismatch) with fewer tokens |
 
 ## Documentation conventions
 

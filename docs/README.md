@@ -39,6 +39,7 @@ docs/
 
 - **Product scope and MVP timeline:** `00-overview/product-mvp-roadmap.md`
 - **System and data architecture:** `01-architecture/`
+- **AI review platform design proposal:** [Architecture design](01-architecture/ai-review-platform-design/README.md)
 - **AI Engine concepts and source module guide:** `01-architecture/ai-engine/`
 - **UI modules and navigation:** `02-product/module-and-navigation-guide.md`
 - **Implementation plans, status, and phase deliverables:** `03-implementation/`

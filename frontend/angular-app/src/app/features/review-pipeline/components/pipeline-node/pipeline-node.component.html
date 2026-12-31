@@ -5,7 +5,7 @@
 
     <header class="node-header" (pointerdown)="onDragStart($event)">
         <p class="category">{{ node.category }}</p>
-        <button type="button" class="delete-btn" title="Delete node" (click)="onDelete($event)">×</button>
+        <button mat-button type="button" class="delete-btn" title="Delete node" (click)="onDelete($event)"><app-icon name="close" [size]="16" /></button>
     </header>
 
     <div class="node-content">
@@ -15,6 +15,6 @@
 
     <footer>
         <span class="status-pill">{{ node.status }}</span>
-        <span class="node-icon" aria-hidden="true">◈</span>
+        <span class="node-icon" aria-hidden="true"><app-icon name="boxes" [size]="16" /></span>
     </footer>
 </article>

@@ -1,11 +1,11 @@
 <aside class="node-library">
     <header>
         <p class="kicker">Node Library</p>
-        <button type="button" class="ghost" (click)="close.emit()">Close</button>
+        <button mat-button type="button" class="ghost" (click)="close.emit()">Close</button>
     </header>
 
     <label class="search">
-        <span>⌕</span>
+        <span><app-icon name="search" [size]="16" /></span>
         <input [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Search nodes..." />
     </label>
 
@@ -19,7 +19,7 @@
             <div class="list">
                 @for (template of group.nodes; track trackByType(template)) {
                 <button type="button" class="node-item" (click)="addNode.emit(template)">
-                    <span class="icon">{{ template.icon }}</span>
+                    <span class="icon"><app-icon [name]="template.icon" /></span>
                     <span class="meta">
                         <strong>{{ template.name }}</strong>
                         <small>{{ template.description }}</small>

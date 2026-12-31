@@ -1,3 +1,5 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +11,7 @@ import { PullRequestDataService } from '../../services/pull-request-data.service
 @Component({
     selector: 'app-pull-requests-page',
     standalone: true,
-    imports: [DatePipe, FormsModule, LoadingComponent],
+    imports: [IconComponent, MaterialUiModule, DatePipe, FormsModule, LoadingComponent],
     templateUrl: './pull-requests-page.component.html',
     styleUrl: './pull-requests-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

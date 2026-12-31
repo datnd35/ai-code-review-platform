@@ -10,7 +10,7 @@
 
     <section class="toolbar-row">
         <label class="search">
-            <span>⌕</span>
+            <span><app-icon name="search" [size]="16" /></span>
             <input [ngModel]="query()" (ngModelChange)="query.set($event)"
                 placeholder="Search by run, repo, author, PR..." />
         </label>
@@ -30,7 +30,7 @@
                 }
             </select>
 
-            <button type="button" class="ghost" (click)="clearFilters()">Reset</button>
+            <button mat-button type="button" class="ghost" (click)="clearFilters()">Reset</button>
         </div>
     </section>
 

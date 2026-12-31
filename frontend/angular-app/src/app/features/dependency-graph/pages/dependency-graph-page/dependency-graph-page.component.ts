@@ -1,3 +1,6 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -33,7 +36,7 @@ interface GraphEdge extends ReviewWorkflowEdge {
 @Component({
   selector: 'app-dependency-graph-page',
   standalone: true,
-  imports: [CommonModule],
+  imports: [IconComponent, LoadingComponent, MaterialUiModule, CommonModule],
   templateUrl: './dependency-graph-page.component.html',
   styleUrl: './dependency-graph-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -359,7 +362,7 @@ export class DependencyGraphPageComponent implements OnInit, OnDestroy {
   }
 
   nodeIcon(status: ReviewNodeStatus): string {
-    return ({ pending: '○', running: '◌', completed: '✓', partial: '!', failed: '×', skipped: '–', not_applicable: '◇' })[status];
+    return ({ pending: '○', running: 'circle-dashed', completed: 'check', partial: '!', failed: 'close', skipped: '–', not_applicable: '◇' })[status];
   }
 
   eventNodeName(event: ReviewExecutionEvent): string {
@@ -404,8 +407,8 @@ export class DependencyGraphPageComponent implements OnInit, OnDestroy {
 
   private iconFor(category: ReviewWorkflowNode['category']): string {
     return ({
-      trigger: '↗', worker: '⚙', ingestion: '⇣', context: '▤', review: '⌘', tooling: '⌕',
-      validation: '✓', persistence: '▣',
+      trigger: 'arrow-up-right', worker: 'settings', ingestion: 'arrow-down', context: 'file', review: 'brain', tooling: 'search',
+      validation: 'check', persistence: 'square',
     })[category];
   }
 }

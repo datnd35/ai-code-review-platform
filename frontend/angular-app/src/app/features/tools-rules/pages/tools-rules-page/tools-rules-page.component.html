@@ -5,11 +5,11 @@
             <h1>Tools &amp; Rules</h1>
             <p>Control what the review agent can do, which policies it follows, and where it needs approval.</p>
         </div>
-        <div class="head-actions"><span class="env-pill"><i></i> REVIEW ENGINE · CONFIG</span><button
-                class="btn secondary" (click)="save()">Save configuration</button><button class="btn primary"
+        <div class="head-actions"><span class="env-pill"><i></i> REVIEW ENGINE · CONFIG</span><button mat-button
+                class="btn secondary" (click)="save()">Save configuration</button><button mat-flat-button class="btn primary"
                 (click)="showAddTool.set(true)">＋ Add tool</button></div>
     </header>
-    @if (notice()) {<div class="notice">{{notice()}}<button (click)="closeNotice()">×</button></div>}
+    @if (notice()) {<div class="notice">{{notice()}}<button mat-button (click)="closeNotice()"><app-icon name="close" [size]="16" /></button></div>}
     <section class="stats">
         <article><span class="stat-label">REGISTERED TOOLS</span><strong>{{tools().length}}<small>
                     tools</small></strong><span class="stat-foot">Across 5 tool groups</span></article>
@@ -22,9 +22,9 @@
         <article><span class="stat-label">TOOL INVOCATIONS</span><strong>{{totalCalls()}}<small>
                     total</small></strong><span class="stat-foot">Sample runtime metrics</span></article>
     </section>
-    <nav class="tabs"><button [class.active]="activeTab()==='tools'" (click)="setTab('tools')">⌘ Tool Registry
-            <b>{{tools().length}}</b></button><button [class.active]="activeTab()==='rules'" (click)="setTab('rules')">☷
-            Review Rules <b>{{rules().length}}</b></button><button [class.active]="activeTab()==='permissions'"
+    <nav class="tabs"><button mat-button [class.active]="activeTab()==='tools'" (click)="setTab('tools')"><app-icon name="brain" [size]="16" /> Tool Registry
+            <b>{{tools().length}}</b></button><button mat-button [class.active]="activeTab()==='rules'" (click)="setTab('rules')"><app-icon name="filter" [size]="16" />
+            Review Rules <b>{{rules().length}}</b></button><button mat-button [class.active]="activeTab()==='permissions'"
             (click)="setTab('permissions')">♙ Permissions &amp; Guardrails</button></nav>
     @if(activeTab()==='tools'){<div class="content-grid">
         <section class="registry panel">
@@ -34,9 +34,9 @@
                     <p>Tools available to the AI agent during a review run.</p>
                 </div><span class="live-label">● REGISTRY</span>
             </div>
-            <div class="toolbar"><label class="search">⌕ <input [value]="search()"
+            <div class="toolbar"><mat-form-field appearance="outline" class="search"><mat-label>Search tools</mat-label><input matInput [value]="search()"
                         (input)="search.set($any($event.target).value)"
-                        placeholder="Search tools, descriptions..." /></label><select [value]="category()"
+                        placeholder="Search tools, descriptions..." /></mat-form-field><select [value]="category()"
                     (change)="category.set($any($event.target).value)">
                     <option>All categories</option>
                     <option>GitHub</option>
@@ -50,7 +50,7 @@
                         DESCRIPTION</span><span>GROUP</span><span>RISK</span><span>STATE</span></div>@for(tool of
                 filteredTools();track tool.id){<button class="tool-row" [class.selected]="selectedToolId()===tool.id"
                     (click)="selectTool(tool.id)"><span class="tool-main"><span
-                            class="tool-icon">{{toolIcon(tool.category)}}</span><span><strong>{{tool.name}}</strong><small>{{tool.description}}</small></span></span><span
+                            class="tool-icon"><app-icon [name]="toolIcon(tool.category)" /></span><span><strong>{{tool.name}}</strong><small>{{tool.description}}</small></span></span><span
                         class="category-tag">{{tool.category}}</span><span class="risk"
                         [class.high]="tool.risk==='High'"
                         [class.medium]="tool.risk==='Medium'">{{tool.risk}}</span><span class="state"
@@ -90,11 +90,11 @@
                     <div><small>Avg. latency</small><b>{{tool.latency}}</b></div>
                 </div>
             </div>
-            <div class="inspector-actions"><button class="btn secondary"
+            <div class="inspector-actions"><button mat-button class="btn secondary"
                     (click)="toggleTool(tool.id)">{{tool.status==='Enabled'?'Disable tool':'Enable
-                    tool'}}</button><button class="btn tertiary"
+                    tool'}}</button><button mat-button class="btn tertiary"
                     (click)="notice.set('Tool schema editor is planned for backend integration.')">View schema
-                    ↗</button></div>}
+                    <app-icon name="arrow-up-right" [size]="16" /></button></div>}
         </aside>
     </div>}
     @else if (activeTab() === 'rules') {<section class="panel rules-panel">
@@ -102,7 +102,7 @@
             <div>
                 <h2>Review policy rules</h2>
                 <p>Checks applied to code changes and finding classification.</p>
-            </div><button class="btn secondary"
+            </div><button mat-button class="btn secondary"
                 (click)="notice.set('Rule editor will be connected to the policy backend in a future iteration.')">＋
                 Create rule</button>
         </div>
@@ -163,13 +163,13 @@
                 <div class="matrix-row header">
                     <span>CAPABILITY</span><span>READ</span><span>WRITE</span><span>EXECUTE</span>
                 </div>
-                <div class="matrix-row"><b>GitHub</b><span class="yes">✓</span><span>—</span><span>—</span></div>
-                <div class="matrix-row"><b>Repository</b><span class="yes">✓</span><span>—</span><span>—</span></div>
-                <div class="matrix-row"><b>Code Analysis</b><span class="yes">✓</span><span>—</span><span
+                <div class="matrix-row"><b>GitHub</b><span class="yes"><app-icon name="check" [size]="16" /></span><span>—</span><span>—</span></div>
+                <div class="matrix-row"><b>Repository</b><span class="yes"><app-icon name="check" [size]="16" /></span><span>—</span><span>—</span></div>
+                <div class="matrix-row"><b>Code Analysis</b><span class="yes"><app-icon name="check" [size]="16" /></span><span>—</span><span
                         class="warn">Approval</span></div>
-                <div class="matrix-row"><b>Review Actions</b><span class="yes">✓</span><span
+                <div class="matrix-row"><b>Review Actions</b><span class="yes"><app-icon name="check" [size]="16" /></span><span
                         class="warn">Approval</span><span>—</span></div>
-                <div class="matrix-row"><b>Memory</b><span class="yes">✓</span><span
+                <div class="matrix-row"><b>Memory</b><span class="yes"><app-icon name="check" [size]="16" /></span><span
                         class="warn">Policy</span><span>—</span></div>
             </div>
             <div class="permission-note">Least privilege · Human-in-the-loop for external side effects</div>
@@ -180,19 +180,19 @@
             <div class="panel-head">
                 <div><span class="eyebrow">TOOL REGISTRY</span>
                     <h2>Add a tool</h2>
-                </div><button class="close" (click)="showAddTool.set(false)">×</button>
+                </div><button mat-button class="close" (click)="showAddTool.set(false)"><app-icon name="close" [size]="16" /></button>
             </div>
             <p>Custom tools require an implementation and JSON input schema in the AI Agent Engine.</p><label>Tool
-                name<input placeholder="e.g. inspect_dependency_tree" /></label><label>Category<select>
+                name<input placeholder="e.g. inspect_dependency_tree" /></label><mat-form-field appearance="outline"><mat-label>Category</mat-label><select matNativeControl>
                     <option>Code Analysis</option>
                     <option>Repository</option>
                     <option>GitHub</option>
                     <option>AI / Memory</option>
                     <option>Utility</option>
-                </select></label><label>Description<textarea
-                    placeholder="What does the tool do and when should the agent use it?"></textarea></label>
-            <div class="modal-foot"><button class="btn secondary"
-                    (click)="showAddTool.set(false)">Cancel</button><button class="btn primary"
+                </select></mat-form-field><mat-form-field appearance="outline"><mat-label>Description</mat-label><textarea matInput
+                    placeholder="What does the tool do and when should the agent use it?"></textarea></mat-form-field>
+            <div class="modal-foot"><button mat-button class="btn secondary"
+                    (click)="showAddTool.set(false)">Cancel</button><button mat-flat-button class="btn primary"
                     (click)="showAddTool.set(false);notice.set('Draft closed. Implement the tool and schema in the engine before registering.')">Save
                     draft</button></div>
         </section>

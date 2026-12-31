@@ -1,3 +1,5 @@
+import { IconComponent } from './shared/components/icon/icon.component';
+import { MaterialUiModule } from './shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -12,7 +14,7 @@ interface MenuItem {
 @Component({
     selector: 'app-root',
     standalone: true,
-    imports: [RouterOutlet, RouterLink, RouterLinkActive],
+    imports: [IconComponent, MaterialUiModule, RouterOutlet, RouterLink, RouterLinkActive],
     templateUrl: './app.component.html',
     styleUrl: './app.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,28 +27,28 @@ export class AppComponent {
 
     // The primary navigation follows Greptile's seven-item workspace structure.
     readonly primaryMenuItems: MenuItem[] = [
-        { label: 'Code Review', route: '/pull-requests', icon: '⑂', description: 'Pull request inbox and AI reviews' },
-        { label: 'Security', route: '/evaluations', icon: '♢', description: 'Security detection suites and quality checks' },
-        { label: 'Review Workflow', route: '/review-pipeline', icon: '⇢', description: 'Configure review steps and inspect executions' },
-        { label: 'Memory', route: '/knowledge-memory', icon: '⌘', description: 'Review context, rules and reusable knowledge' },
-        { label: 'Knowledge Base', route: '/dependency-graph', icon: '▱', description: 'Repository graph and codebase context' },
-        { label: 'Analytics', route: '/dashboard', icon: '↗', description: 'Workspace activity and review metrics' },
+        { label: 'Code Review', route: '/pull-requests', icon: 'git-pull-request', description: 'Pull request inbox and AI reviews' },
+        { label: 'Security', route: '/evaluations', icon: 'shield', description: 'Security detection suites and quality checks' },
+        { label: 'Review Workflow', route: '/review-pipeline', icon: 'workflow', description: 'Configure review steps and inspect executions' },
+        { label: 'Memory', route: '/knowledge-memory', icon: 'brain', description: 'Review context, rules and reusable knowledge' },
+        { label: 'Knowledge Base', route: '/dependency-graph', icon: 'book', description: 'Repository graph and codebase context' },
+        { label: 'Analytics', route: '/dashboard', icon: 'analytics', description: 'Workspace activity and review metrics' },
     ];
 
     readonly settingsMenuItem: MenuItem = {
-        label: 'Settings', route: '/settings', icon: '⚙', description: 'Workspace and review configuration',
+        label: 'Settings', route: '/settings', icon: 'settings', description: 'Workspace and review configuration',
     };
 
     readonly utilityMenuItems: MenuItem[] = [
-        { label: 'Repositories', route: '/repositories', icon: '◫', description: 'Connected repositories' },
-        { label: 'Review History', route: '/review-history', icon: '◷', description: 'Past review runs' },
-        { label: 'Review Details', route: '/code-reviews', icon: '≡', description: 'Changed files and findings' },
-        { label: 'Tools & Rules', route: '/tools-rules', icon: '⚑', description: 'Review tools and rules' },
-        { label: 'Traces & Logs', route: '/traces-logs', icon: '⋯', description: 'Execution observability' },
-        { label: 'Usage & Cost', route: '/usage-cost', icon: '$', description: 'Model usage and costs' },
-        { label: 'Model Arena', route: '/model-arena', icon: '◈', description: 'Compare model behavior' },
-        { label: 'Models', route: '/models', icon: '◧', description: 'Providers and model defaults' },
-        { label: 'Connections', route: '/connections', icon: '⧉', description: 'GitHub and service connections' },
+        { label: 'Repositories', route: '/repositories', icon: 'repository', description: 'Connected repositories' },
+        { label: 'Review History', route: '/review-history', icon: 'history', description: 'Past review runs' },
+        { label: 'Review Details', route: '/code-reviews', icon: 'list', description: 'Changed files and findings' },
+        { label: 'Tools & Rules', route: '/tools-rules', icon: 'flag', description: 'Review tools and rules' },
+        { label: 'Traces & Logs', route: '/traces-logs', icon: 'more', description: 'Execution observability' },
+        { label: 'Usage & Cost', route: '/usage-cost', icon: 'coins', description: 'Model usage and costs' },
+        { label: 'Model Arena', route: '/model-arena', icon: 'boxes', description: 'Compare model behavior' },
+        { label: 'Models', route: '/models', icon: 'cpu', description: 'Providers and model defaults' },
+        { label: 'Connections', route: '/connections', icon: 'plug', description: 'GitHub and service connections' },
     ];
 
     readonly searchableMenuItems = computed<MenuItem[]>(() => {

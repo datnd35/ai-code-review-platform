@@ -15,7 +15,7 @@
 
 .page-header h1 {
   margin: 0;
-  font-size: 1.65rem;
+  font-size: 28px;
 }
 
 .page-header p {
@@ -50,7 +50,7 @@
   color: var(--text-muted);
 }
 
-.state button {
+.state button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) {
   border: none;
   border-radius: 8px;
   background: var(--surface-raised);

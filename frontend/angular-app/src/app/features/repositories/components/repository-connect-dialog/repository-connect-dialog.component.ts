@@ -1,3 +1,4 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -6,7 +7,7 @@ import { ConnectableRepository, GithubAccount } from '../../models/repository.mo
 @Component({
     selector: 'app-repository-connect-dialog',
     standalone: true,
-    imports: [FormsModule],
+    imports: [MaterialUiModule, FormsModule],
     templateUrl: './repository-connect-dialog.component.html',
     styleUrl: './repository-connect-dialog.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

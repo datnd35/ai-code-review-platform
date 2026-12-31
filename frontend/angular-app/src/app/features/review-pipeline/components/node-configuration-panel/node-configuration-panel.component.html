@@ -12,7 +12,7 @@
             <h3>{{ node.name }}</h3>
             <p class="description">{{ node.description }}</p>
         </div>
-        <button type="button" class="ghost" (click)="close.emit()">Close</button>
+        <button mat-button type="button" class="ghost" (click)="close.emit()">Close</button>
     </header>
 
     <div class="field-grid">
@@ -55,9 +55,9 @@
             <div class="checks">
                 @for (category of reviewCategories; track category) {
                 <label class="check">
-                    <input type="checkbox" [checked]="hasCategory(category)"
-                        (change)="toggleReviewCategory(category, $any($event.target).checked)" />
-                    <span>{{ category }}</span>
+                    <mat-checkbox [checked]="hasCategory(category)"
+                        (change)="toggleReviewCategory(category, $event.checked)">{{ category }}</mat-checkbox>
+
                 </label>
                 }
             </div>
@@ -110,7 +110,7 @@
     </div>
 
     <footer>
-        <button type="button" class="danger" (click)="removeNode.emit(node.id)">Delete Node</button>
+        <button mat-button type="button" class="danger" (click)="removeNode.emit(node.id)">Delete Node</button>
     </footer>
     }
 </aside>

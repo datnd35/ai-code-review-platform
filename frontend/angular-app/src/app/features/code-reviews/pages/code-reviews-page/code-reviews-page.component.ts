@@ -1,9 +1,13 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { FileNavigatorComponent } from '../../../../shared/components/file-navigator/file-navigator.component';
 import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import { PullRequestChangeComment, PullRequestChangeDetail, ReviewFinding } from '../../models/code-review.model';
+import { PullRequestDataService } from '../../../pull-requests/services/pull-request-data.service';
 import { CodeReviewDataService } from '../../services/code-review-data.service';
 
 type DiffRowKind = 'hunk' | 'context' | 'added' | 'removed';
@@ -22,7 +26,7 @@ interface DiffRow {
 @Component({
     selector: 'app-code-reviews-page',
     standalone: true,
-    imports: [FormsModule, LoadingComponent, RouterLink],
+    imports: [IconComponent, MaterialUiModule, FormsModule, LoadingComponent, RouterLink, FileNavigatorComponent],
     templateUrl: './code-reviews-page.component.html',
     styleUrl: './code-reviews-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,6 +34,30 @@ interface DiffRow {
 export class CodeReviewsPageComponent implements OnInit {
     private readonly codeReviewDataService = inject(CodeReviewDataService);
     private readonly route = inject(ActivatedRoute);
+    readonly pullRequests = inject(PullRequestDataService);
+    readonly workspaceTab = signal<'OVERVIEW' | 'PR' | 'TOUR' | 'CODE'>('OVERVIEW');
+    readonly tabs = [
+        { id: 'OVERVIEW', label: 'Overview' }, { id: 'PR', label: 'Pull request' },
+        { id: 'TOUR', label: 'Tour' }, { id: 'CODE', label: 'Code' },
+    ] as const;
+    readonly activePr = computed(() => this.pullRequests.pullRequests().find(pr => pr.id === this.targetPullRequestId()));
+    readonly prSearch = signal('');
+    readonly visiblePrs = computed(() => {
+        const query = this.prSearch().trim().toLowerCase();
+        return this.pullRequests.pullRequests().filter(pr =>
+            !query || `${pr.number} ${pr.title} ${pr.repository} ${pr.author}`.toLowerCase().includes(query));
+    });
+    readonly changeStats = computed(() => (this.selectedChangeDetail()?.files ?? []).reduce((stats, file) => {
+        for (const line of (file.patch ?? '').split('\n')) {
+            if (line.startsWith('+') && !line.startsWith('+++')) stats.additions++;
+            if (line.startsWith('-') && !line.startsWith('---')) stats.deletions++;
+        }
+        return stats;
+    }, { additions: 0, deletions: 0 }));
+    readonly allFindings = computed(() => (this.selectedChangeDetail()?.files ?? []).flatMap(file =>
+        file.aiFindings.map(finding => ({ ...finding, filePath: file.filePath }))));
+    readonly allComments = computed(() => (this.selectedChangeDetail()?.files ?? []).flatMap(file => file.comments));
+    private requestVersion = 0;
 
     readonly query = signal<string>('');
     readonly severityFilter = signal<'ALL' | ReviewFinding['severity']>('ALL');
@@ -67,6 +95,12 @@ export class CodeReviewsPageComponent implements OnInit {
         }
         return Array.from(groups, ([folder, groupedFiles]) => ({ folder, files: groupedFiles }));
     });
+    readonly filePaths = computed(() => this.fileGroups().flatMap(group => group.files.map(file => file.filePath)));
+    readonly fileIndex = computed(() => this.filePaths().indexOf(this.selectedFilePath() ?? ''));
+    moveFile(offset: number): void {
+        const path = this.filePaths()[this.fileIndex() + offset];
+        if (path) this.selectFile(path);
+    }
     readonly reviewSummary = computed(() => {
         const files = this.selectedChangeDetail()?.files ?? [];
         return {
@@ -123,21 +157,41 @@ export class CodeReviewsPageComponent implements OnInit {
         };
     });
 
-    async ngOnInit(): Promise<void> {
-        this.targetPullRequestId.set(this.route.snapshot.queryParamMap.get('pullRequestId'));
-        const pullRequestId = this.targetPullRequestId();
-        if (pullRequestId) {
-            this.loading.set(true);
-            try {
-                const detail = await this.codeReviewDataService.loadPullRequestChanges(pullRequestId);
-                this.selectedChangeDetail.set(detail);
-                if (detail.files.length > 0) this.selectFile(detail.files[0].filePath);
-            } catch {
-                this.error.set('Không tải được danh sách file changes của PR.');
-            } finally {
-                this.loading.set(false);
-            }
+    ngOnInit(): void {
+        void this.pullRequests.loadFromBackend();
+        this.route.queryParamMap.subscribe(params => {
+            const id = params.get('pullRequestId');
+            if (id === this.targetPullRequestId() && this.selectedChangeDetail()) return;
+            this.targetPullRequestId.set(id);
+            this.workspaceTab.set('OVERVIEW');
+            this.reviewMode.set('TOUR');
+            this.selectedChangeDetail.set(null);
+            this.selectedFilePath.set(null);
+            this.selectedDiffRows.set([]);
+            this.error.set(null);
+            if (id) void this.loadWorkspace(id);
+        });
+    }
+
+    private async loadWorkspace(id: string): Promise<void> {
+        const version = ++this.requestVersion;
+        this.loading.set(true);
+        try {
+            const detail = await this.codeReviewDataService.loadPullRequestChanges(id);
+            if (version !== this.requestVersion) return;
+            this.selectedChangeDetail.set(detail);
+            if (detail.files.length) this.selectFile(detail.files[0].filePath);
+        } catch {
+            if (version === this.requestVersion) this.error.set('Không tải được danh sách file changes của PR.');
+        } finally {
+            if (version === this.requestVersion) this.loading.set(false);
         }
+    }
+
+    openWorkspaceFile(path: string): void {
+        this.selectFile(path);
+        this.reviewMode.set('DIFF');
+        this.workspaceTab.set('CODE');
     }
 
     selectFile(filePath: string): void {

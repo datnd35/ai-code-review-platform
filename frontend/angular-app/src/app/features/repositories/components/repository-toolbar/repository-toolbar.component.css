@@ -9,7 +9,7 @@ label {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  font-size: 0.8125rem;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -24,7 +24,7 @@ label {
   gap: 0.4rem;
 }
 
-.search-field input {
+.search-field input:not(.mat-mdc-input-element) {
   border: none;
   background: transparent;
   color: var(--text-ink);
@@ -33,7 +33,7 @@ label {
   font-size: 0.95rem;
 }
 
-select {
+select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control) {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--surface-paper);

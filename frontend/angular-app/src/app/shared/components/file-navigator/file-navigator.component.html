@@ -1,0 +1,19 @@
+<div class="navigator">
+  <header><strong>Changed files</strong><span>{{ paths().length }}</span></header>
+  <div class="search"><mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Find a file</mat-label><input matInput aria-label="Search changed files" placeholder="Find a file…" [value]="search()" (input)="search.set($any($event.target).value)"></mat-form-field></div>
+  <nav aria-label="Changed files">
+    @for (group of groups(); track group.folder) {
+      <button type="button" class="folder" [attr.aria-expanded]="search() ? true : !collapsed().has(group.folder)" (click)="toggle(group.folder)" [title]="group.folder">
+        <span aria-hidden="true"><app-icon [name]="!search() && collapsed().has(group.folder) ? 'chevron-right' : 'chevron-down'" [size]="16" /></span>
+        <span class="folder-name">{{ group.folder }}</span>
+      </button>
+      @if (search() || !collapsed().has(group.folder)) {
+        @for (path of group.files; track path) {
+          <button type="button" class="file" [class.selected]="selected() === path" [attr.aria-current]="selected() === path ? 'true' : null" (click)="fileSelected.emit(path)" [title]="path">
+            <span class="file-name">{{ name(path) }}</span>
+          </button>
+        }
+      }
+    } @empty { <p class="empty">No matching files.</p> }
+  </nav>
+</div>

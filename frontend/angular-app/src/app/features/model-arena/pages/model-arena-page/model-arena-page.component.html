@@ -19,44 +19,32 @@
         </div>
 
         <div class="arena-filters">
-            <label>
-                Search
-                <input type="text" [ngModel]="arenaQuery()" (ngModelChange)="arenaQuery.set($event)"
-                    [ngModelOptions]="{standalone: true}" placeholder="Find model or vendor" />
-            </label>
+            <mat-form-field appearance="outline"><mat-label>Search</mat-label><input matInput type="text" [ngModel]="arenaQuery()" (ngModelChange)="arenaQuery.set($event)"
+                    [ngModelOptions]="{standalone: true}" placeholder="Find model or vendor" /></mat-form-field>
 
-            <label>
-                Type
-                <select [ngModel]="arenaTypeFilter()" (ngModelChange)="arenaTypeFilter.set($event)"
+            <mat-form-field appearance="outline"><mat-label>Type</mat-label><select matNativeControl [ngModel]="arenaTypeFilter()" (ngModelChange)="arenaTypeFilter.set($event)"
                     [ngModelOptions]="{standalone: true}">
                     <option value="all">All</option>
                     <option value="private">Private</option>
                     <option value="open_source">Open source</option>
-                </select>
-            </label>
+                </select></mat-form-field>
 
-            <label>
-                Vendor
-                <select [ngModel]="arenaVendorFilter()" (ngModelChange)="arenaVendorFilter.set($event)"
+            <mat-form-field appearance="outline"><mat-label>Vendor</mat-label><select matNativeControl [ngModel]="arenaVendorFilter()" (ngModelChange)="arenaVendorFilter.set($event)"
                     [ngModelOptions]="{standalone: true}">
                     <option value="all">All vendors</option>
                     @for (vendor of arenaVendorOptions(); track vendor) {
                     <option [value]="vendor">{{ vendor }}</option>
                     }
-                </select>
-            </label>
+                </select></mat-form-field>
 
-            <label>
-                Sort
-                <select [ngModel]="arenaSort()" (ngModelChange)="arenaSort.set($event)"
+            <mat-form-field appearance="outline"><mat-label>Sort</mat-label><select matNativeControl [ngModel]="arenaSort()" (ngModelChange)="arenaSort.set($event)"
                     [ngModelOptions]="{standalone: true}">
                     <option value="score_desc">Score ↓</option>
                     <option value="score_asc">Score ↑</option>
                     <option value="cost_asc">Cost ↑</option>
                     <option value="cost_desc">Cost ↓</option>
                     <option value="model_asc">Model A-Z</option>
-                </select>
-            </label>
+                </select></mat-form-field>
         </div>
 
         <div class="arena-table-wrap">

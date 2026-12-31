@@ -23,7 +23,7 @@ header {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-faint);
-  font-size: 0.68rem;
+  font-size: 12px;
 }
 
 .ghost {
@@ -34,7 +34,7 @@ header {
   height: 28px;
   padding: 0 0.56rem;
   cursor: pointer;
-  font-size: 0.68rem;
+  font-size: 12px;
   font-family: var(--font-mono);
   text-transform: uppercase;
 }
@@ -51,10 +51,10 @@ header {
 
 .search span {
   color: var(--text-faint);
-  font-size: 0.75rem;
+  font-size: 14px;
 }
 
-.search input {
+.search input:not(.mat-mdc-input-element) {
   border: none;
   outline: none;
   background: transparent;
@@ -75,7 +75,7 @@ h4 {
   color: var(--text-faint);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 0.66rem;
+  font-size: 12px;
 }
 
 .list {
@@ -113,18 +113,18 @@ h4 {
 }
 
 .meta strong {
-  font-size: 0.76rem;
+  font-size: 14px;
   color: var(--text-ink);
 }
 
 .meta small {
   color: var(--text-faint);
-  font-size: 0.7rem;
+  font-size: 12px;
   line-height: 1.28;
 }
 
 .empty {
   margin: 0;
   color: var(--text-faint);
-  font-size: 0.78rem;
+  font-size: 14px;
 }

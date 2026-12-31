@@ -1,8 +1,9 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
     selector: 'app-repository-confirm-dialog',
-    standalone: true,
+    standalone: true, imports: [MaterialUiModule],
     templateUrl: './repository-confirm-dialog.component.html',
     styleUrl: './repository-confirm-dialog.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

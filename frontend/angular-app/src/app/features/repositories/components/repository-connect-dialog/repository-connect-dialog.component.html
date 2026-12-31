@@ -6,28 +6,22 @@
         </header>
 
         <div class="controls">
-            <label>
-                GitHub Account
-                <select [ngModel]="accountId()" (ngModelChange)="accountId.set($event)">
+            <mat-form-field appearance="outline"><mat-label>GitHub Account</mat-label><select matNativeControl [ngModel]="accountId()" (ngModelChange)="accountId.set($event)">
                     <option value="">All accounts</option>
                     @for (account of accounts; track account.id) {
                     <option [value]="account.id">{{ account.displayName }}</option>
                     }
-                </select>
-            </label>
+                </select></mat-form-field>
 
-            <label>
-                Search repositories
-                <input [ngModel]="query()" (ngModelChange)="query.set($event)"
-                    placeholder="Search available repositories..." />
-            </label>
+            <mat-form-field appearance="outline"><mat-label>Search repositories</mat-label><input matInput [ngModel]="query()" (ngModelChange)="query.set($event)"
+                    placeholder="Search available repositories..." /></mat-form-field>
         </div>
 
         <div class="list">
             @for (repository of filteredRepositories(); track repository.id) {
             <label class="item">
-                <input type="checkbox" [checked]="selectedIds().has(repository.id)"
-                    (change)="onRepositoryCheckboxChange($event, repository.id)" />
+                <mat-checkbox [checked]="selectedIds().has(repository.id)" [aria-label]="repository.name"
+                    (change)="toggleRepository(repository.id, $event.checked)"></mat-checkbox>
                 <img [src]="repository.avatarUrl" [alt]="repository.owner + ' avatar'" />
                 <div>
                     <p class="name">{{ repository.name }}</p>
@@ -43,8 +37,8 @@
         </div>
 
         <footer>
-            <button type="button" class="ghost" (click)="close.emit()">Cancel</button>
-            <button type="button" class="primary" [disabled]="selectedIds().size === 0" (click)="submit()">
+            <button mat-button type="button" class="ghost" (click)="close.emit()">Cancel</button>
+            <button mat-flat-button type="button" class="primary" [disabled]="selectedIds().size === 0" (click)="submit()">
                 Connect Selected
             </button>
         </footer>

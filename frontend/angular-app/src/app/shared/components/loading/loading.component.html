@@ -1,5 +1,8 @@
-<div class="loading" [class.centered]="centered" [class.sm]="size === 'sm'" [class.lg]="size === 'lg'" role="status"
-    aria-live="polite">
-    <span class="spinner" aria-hidden="true"></span>
-    <p>{{ message }}</p>
+<div class="loading" [class.centered]="centered" [class.sm]="size === 'sm'"
+    [class.icon-only]="iconOnly" [attr.role]="decorative ? null : 'status'"
+    [attr.aria-live]="decorative ? null : 'polite'" [attr.aria-hidden]="decorative ? 'true' : null">
+    <mat-progress-spinner mode="indeterminate" [diameter]="diameter"
+        [strokeWidth]="size === 'sm' ? 2 : 3" aria-hidden="true"></mat-progress-spinner>
+    @if (!iconOnly) { <span class="message">{{ message }}</span> }
+    @else if (!decorative) { <span class="visually-hidden">{{ message }}</span> }
 </div>

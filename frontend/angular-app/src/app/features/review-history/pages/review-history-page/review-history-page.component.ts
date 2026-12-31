@@ -1,3 +1,5 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -18,7 +20,7 @@ interface ReviewRun {
 @Component({
     selector: 'app-review-history-page',
     standalone: true,
-    imports: [FormsModule],
+    imports: [IconComponent, MaterialUiModule, FormsModule],
     templateUrl: './review-history-page.component.html',
     styleUrl: './review-history-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,3 +1,5 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -17,7 +19,7 @@ interface IntegrationItem {
 
 @Component({
     selector: 'app-connections-page',
-    standalone: true,
+    standalone: true, imports: [IconComponent, MaterialUiModule],
     templateUrl: './connections-page.component.html',
     styleUrl: './connections-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

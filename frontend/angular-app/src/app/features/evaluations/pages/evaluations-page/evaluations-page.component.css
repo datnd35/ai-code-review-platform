@@ -2,28 +2,28 @@
 .security-page { display: grid; gap: 14px; padding: 20px 22px 28px; }
 .page-head, .card-head, .controls, .actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .page-head { margin-bottom: 6px; }
-h1 { margin: 0 0 5px; font: 700 30px/1.15 var(--font-serif, Georgia); letter-spacing: -.03em; }
+h1 { margin: 0 0 5px; font: 700 28px/1.15 var(--font-sans); letter-spacing: -.03em; }
 h2 { margin: 0 0 4px; font-size: 16px; font-weight: 650; }
-p { margin: 0; color: var(--text-muted); font-size: 12px; }
-button, input, select { border: 1px solid var(--rule); border-radius: 5px; background: var(--surface-paper); color: var(--text-ink); font: 12px var(--font-sans); }
-button { padding: 8px 11px; font-weight: 600; cursor: pointer; }
-button:hover:not(:disabled) { background: var(--surface-raised); }
-button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
-button:disabled { opacity: .5; cursor: not-allowed; }
-input, select { min-height: 34px; padding: 0 9px; }
+p { margin: 0; color: var(--text-muted); font-size: 14px; }
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link), input:not(.mat-mdc-input-element), select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control) { border: 1px solid var(--rule); border-radius: 5px; background: var(--surface-paper); color: var(--text-ink); font: 12px var(--font-sans); }
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) { padding: 8px 11px; font-weight: 600; cursor: pointer; }
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link):hover:not(:disabled) { background: var(--surface-raised); }
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link).primary { border-color: var(--accent-fg); background: var(--accent); color: var(--accent-fg); }
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link):disabled { opacity: .5; cursor: not-allowed; }
+input:not(.mat-mdc-input-element), select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control) { min-height: 34px; padding: 0 9px; }
 .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--rule); }
-.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 9px 2px; background: transparent; color: var(--text-muted); }
-.tabs button.active { border-bottom-color: var(--accent); color: var(--text-ink); }
+.tabs button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 9px 2px; background: transparent; color: var(--text-muted); }
+.tabs button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link).active { border-bottom-color: var(--accent-fg); color: var(--text-ink); }
 .checks-card, .detail, .draft-form { min-width: 0; border: 1px solid var(--rule); border-radius: 7px; background: var(--surface-paper); }
-.card-head { padding: 14px 16px; }.controls { flex-wrap: wrap; }.controls input { min-width: 160px; }
+.card-head { padding: 14px 16px; }.controls { flex-wrap: wrap; }.controls input:not(.mat-mdc-input-element) { min-width: 160px; }
 .table-wrap { overflow: auto; }table { width: 100%; border-collapse: collapse; text-align: left; }
-th, td { padding: 11px 16px; border-top: 1px solid var(--rule); white-space: nowrap; font-size: 12px; }
-th { background: var(--surface-raised); color: var(--text-muted); font-size: 10px; font-weight: 600; }
+th, td { padding: 11px 16px; border-top: 1px solid var(--rule); white-space: nowrap; font-size: 14px; }
+th { background: var(--surface-raised); color: var(--text-muted); font-size: 12px; font-weight: 600; }
 tr.active { background: color-mix(in srgb, var(--accent) 7%, var(--surface-paper)); }
 .check-name { border: 0; padding: 0; background: transparent; text-align: left; font-weight: 650; }.check-name:hover:not(:disabled) { background: transparent; text-decoration: underline; }
-td small { display: block; margin-top: 4px; color: var(--text-faint); font-size: 10px; }
-.status { color: #32805b; font-size: 11px; font-weight: 600; }.status.failed { color: var(--bad); }.status.running { color: var(--warn); }.status.draft { color: var(--text-muted); }
-footer { border-top: 1px solid var(--rule); padding: 9px 16px; color: var(--text-faint); font-size: 10px; }
-.detail, .draft-form, .empty-rules { padding: 14px 16px; }.detail .card-head { padding: 0; }.detail-values { display: flex; flex-wrap: wrap; gap: 20px; border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 10px; color: var(--text-muted); font-size: 11px; }.detail-values b { color: var(--text-ink); margin-left: 5px; }
-.draft-form { display: grid; gap: 10px; max-width: 520px; }.draft-form label { display: grid; gap: 5px; font-size: 12px; }.actions { justify-content: flex-end; }.empty { color: var(--text-muted); text-align: center; }
-@media (max-width: 680px) { .security-page { padding: 14px 12px 22px; }.card-head { align-items: flex-start; flex-direction: column; }.controls { width: 100%; }.controls input { flex: 1; } }
+td small { display: block; margin-top: 4px; color: var(--text-faint); font-size: 12px; }
+.status { color: #32805b; font-size: 12px; font-weight: 600; }.status.failed { color: var(--bad); }.status.running { color: var(--warn); }.status.draft { color: var(--text-muted); }
+footer { border-top: 1px solid var(--rule); padding: 9px 16px; color: var(--text-faint); font-size: 12px; }
+.detail, .draft-form, .empty-rules { padding: 14px 16px; }.detail .card-head { padding: 0; }.detail-values { display: flex; flex-wrap: wrap; gap: 20px; border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 10px; color: var(--text-muted); font-size: 12px; }.detail-values b { color: var(--text-ink); margin-left: 5px; }
+.draft-form { display: grid; gap: 10px; max-width: 520px; }.draft-form label { display: grid; gap: 5px; font-size: 14px; }.actions { justify-content: flex-end; }.empty { color: var(--text-muted); text-align: center; }
+@media (max-width: 680px) { .security-page { padding: 14px 12px 22px; }.card-head { align-items: flex-start; flex-direction: column; }.controls { width: 100%; }.controls input:not(.mat-mdc-input-element) { flex: 1; } }

@@ -1,3 +1,4 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -13,7 +14,7 @@ import { PipelineOverviewComponent } from '../pipeline-overview/pipeline-overvie
 @Component({
     selector: 'app-pipeline-execution-panel',
     standalone: true,
-    imports: [CommonModule, ExecutionLogsComponent, PipelineOverviewComponent],
+    imports: [MaterialUiModule, CommonModule, ExecutionLogsComponent, PipelineOverviewComponent],
     templateUrl: './pipeline-execution-panel.component.html',
     styleUrl: './pipeline-execution-panel.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

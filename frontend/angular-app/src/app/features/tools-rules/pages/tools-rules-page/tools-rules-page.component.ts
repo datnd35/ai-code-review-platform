@@ -1,9 +1,11 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
 type ToolCategory = 'GitHub' | 'Code Analysis' | 'Repository' | 'AI / Memory' | 'Utility';
 interface AgentTool { id: string; name: string; description: string; category: ToolCategory; source: string; status: 'Enabled' | 'Disabled'; risk: 'Low' | 'Medium' | 'High'; calls: number; latency: string; permission: string; }
 interface ReviewRule { id: string; name: string; description: string; category: 'Security' | 'Quality' | 'Architecture' | 'Reliability'; severity: 'Critical' | 'High' | 'Medium' | 'Low'; enabled: boolean; scope: string; }
-@Component({ selector: 'app-tools-rules-page', standalone: true, templateUrl: './tools-rules-page.component.html', styleUrl: './tools-rules-page.component.css', changeDetection: ChangeDetectionStrategy.OnPush })
+@Component({ selector: 'app-tools-rules-page', standalone: true, imports: [IconComponent, MaterialUiModule], templateUrl: './tools-rules-page.component.html', styleUrl: './tools-rules-page.component.css', changeDetection: ChangeDetectionStrategy.OnPush })
 export class ToolsRulesPageComponent {
     readonly activeTab = signal<'tools' | 'rules' | 'permissions'>('tools'); readonly search = signal(''); readonly category = signal('All categories'); readonly selectedToolId = signal('tool-01'); readonly showAddTool = signal(false); readonly notice = signal('');
     readonly tools = signal<AgentTool[]>([
@@ -27,13 +29,13 @@ export class ToolsRulesPageComponent {
     toolIcon(category: ToolCategory): string {
         switch (category) {
             case 'GitHub':
-                return '⌘';
+                return 'brain';
             case 'AI / Memory':
-                return '◈';
+                return 'boxes';
             case 'Utility':
-                return '✓';
+                return 'check';
             default:
-                return '⌁';
+                return 'terminal';
         }
     }
     setTab(tab: 'tools' | 'rules' | 'permissions') { this.activeTab.set(tab); } selectTool(id: string) { this.selectedToolId.set(id); } toggleTool(id: string) { this.tools.update(a => a.map(t => t.id === id ? { ...t, status: t.status === 'Enabled' ? 'Disabled' : 'Enabled' } : t)); this.notice.set('Tool configuration updated locally.'); } toggleRule(id: string) { this.rules.update(a => a.map(r => r.id === id ? { ...r, enabled: !r.enabled } : r)); this.notice.set('Rule state updated locally.'); } save() { this.notice.set('Draft configuration saved in this UI preview. No backend changes were made.'); } closeNotice() { this.notice.set(''); }

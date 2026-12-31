@@ -1,9 +1,11 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 interface TraceRow { id: string; time: string; pr: string; repo: string; status: 'Success' | 'Failed' | 'Running'; duration: string; tokens: number; cost: string; stages: string[]; }
 
-@Component({ selector: 'app-traces-logs-page', standalone: true, imports: [CommonModule], templateUrl: './traces-logs-page.component.html', styleUrl: './traces-logs-page.component.css', changeDetection: ChangeDetectionStrategy.OnPush })
+@Component({ selector: 'app-traces-logs-page', standalone: true, imports: [IconComponent, MaterialUiModule, CommonModule], templateUrl: './traces-logs-page.component.html', styleUrl: './traces-logs-page.component.css', changeDetection: ChangeDetectionStrategy.OnPush })
 export class TracesLogsPageComponent {
   readonly search = signal(''); readonly filter = signal('All traces'); readonly selected = signal<TraceRow | null>(null);
   readonly traces: TraceRow[] = [

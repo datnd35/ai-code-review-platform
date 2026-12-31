@@ -6,7 +6,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'Triggers',
         name: 'Pull Request Created',
         description: 'Start pipeline when a new pull request is created.',
-        icon: '◉',
+        icon: 'circle-dot',
         defaultConfig: { source: 'github', event: 'pull_request.created' },
     },
     {
@@ -14,7 +14,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'Triggers',
         name: 'Pull Request Updated',
         description: 'Start pipeline when an existing pull request is updated.',
-        icon: '◎',
+        icon: 'circle',
         defaultConfig: { source: 'github', event: 'pull_request.synchronize' },
     },
     {
@@ -22,7 +22,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'Triggers',
         name: 'Manual Trigger',
         description: 'Trigger the workflow on demand from the UI.',
-        icon: '◌',
+        icon: 'circle-dashed',
         defaultConfig: { allowManualRun: true },
     },
     {
@@ -30,7 +30,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'Analysis',
         name: 'Diff Analyzer',
         description: 'Analyze changed files and hunk-level context.',
-        icon: 'Δ',
+        icon: 'delta',
         defaultConfig: {
             maxFiles: 50,
             excludedPatterns: ['*.lock', 'dist/**'],
@@ -42,7 +42,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'Analysis',
         name: 'Dependency Analyzer',
         description: 'Check dependency impact and transitive risks.',
-        icon: '⎔',
+        icon: 'hexagon',
         defaultConfig: { maxDepth: 3, includeDevDependencies: false },
     },
     {
@@ -50,7 +50,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'Analysis',
         name: 'Security Scanner',
         description: 'Scan introduced changes for vulnerability patterns.',
-        icon: '⚑',
+        icon: 'flag',
         defaultConfig: { threshold: 'medium' },
     },
     {
@@ -58,7 +58,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'Analysis',
         name: 'Rule Engine',
         description: 'Apply static and custom policy rules.',
-        icon: '≣',
+        icon: 'list',
         defaultConfig: {
             ruleSet: 'default-enterprise',
             severityThreshold: 'warning',
@@ -70,7 +70,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'AI',
         name: 'AI Code Review',
         description: 'Run AI model to generate structured findings.',
-        icon: '✦',
+        icon: 'sparkles',
         defaultConfig: {
             provider: 'OpenAI',
             model: 'gpt-4.1-mini',
@@ -85,7 +85,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'AI',
         name: 'AI Summary',
         description: 'Generate concise review executive summary.',
-        icon: '✎',
+        icon: 'edit',
         defaultConfig: { format: 'bullet' },
     },
     {
@@ -93,7 +93,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'AI',
         name: 'AI Fix Suggestion',
         description: 'Produce actionable code fix recommendations.',
-        icon: '✓',
+        icon: 'check',
         defaultConfig: { includePatch: true },
     },
     {
@@ -101,7 +101,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'Actions',
         name: 'Publish GitHub Comment',
         description: 'Publish review findings to pull request discussion.',
-        icon: '↥',
+        icon: 'upload',
         defaultConfig: { mode: 'append' },
     },
     {
@@ -109,7 +109,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'Actions',
         name: 'Create Review Report',
         description: 'Generate a review report artifact in workspace.',
-        icon: '☰',
+        icon: 'menu',
         defaultConfig: { format: 'markdown' },
     },
     {
@@ -117,7 +117,7 @@ export const NODE_LIBRARY: NodeTemplate[] = [
         category: 'Actions',
         name: 'Send Notification',
         description: 'Notify channel when workflow execution completes.',
-        icon: '✉',
+        icon: 'mail',
         defaultConfig: { channel: 'slack' },
     },
 ];

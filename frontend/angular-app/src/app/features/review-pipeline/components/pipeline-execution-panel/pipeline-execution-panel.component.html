@@ -5,14 +5,14 @@
             <p class="meta">Status: {{ execution.status | uppercase }} · Tokens: {{ execution.tokenUsage }}</p>
         </div>
         <div class="tabs">
-            <button type="button" class="tab" [class.active]="selectedTab === 'logs'" (click)="tabChange.emit('logs')">
+            <button mat-button type="button" class="tab" [class.active]="selectedTab === 'logs'" (click)="tabChange.emit('logs')">
                 Execution Logs
             </button>
-            <button type="button" class="tab" [class.active]="selectedTab === 'results'"
+            <button mat-button type="button" class="tab" [class.active]="selectedTab === 'results'"
                 (click)="tabChange.emit('results')">
                 Node Results
             </button>
-            <button type="button" class="tab" [class.active]="selectedTab === 'overview'"
+            <button mat-button type="button" class="tab" [class.active]="selectedTab === 'overview'"
                 (click)="tabChange.emit('overview')">
                 Overview
             </button>

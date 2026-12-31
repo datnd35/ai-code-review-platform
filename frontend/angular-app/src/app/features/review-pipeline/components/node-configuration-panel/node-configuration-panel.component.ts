@@ -1,3 +1,4 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -6,7 +7,7 @@ import { PipelineNode } from '../../models/pipeline.models';
 @Component({
     selector: 'app-node-configuration-panel',
     standalone: true,
-    imports: [FormsModule],
+    imports: [MaterialUiModule, FormsModule],
     templateUrl: './node-configuration-panel.component.html',
     styleUrl: './node-configuration-panel.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

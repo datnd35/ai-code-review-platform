@@ -5,8 +5,9 @@
       <p>Configure the steps used to review pull requests.</p>
     </div>
     <div class="header-actions">
-      <button type="button" class="button-secondary" (click)="savePipeline()">Save draft</button>
-      <button type="button" class="button-primary" (click)="runPipeline()" [disabled]="pipelineService.pipelineStatus() === 'running'">
+      <button mat-button type="button" class="button-secondary" (click)="savePipeline()">Save draft</button>
+      <button mat-flat-button type="button" class="button-primary" (click)="runPipeline()" [disabled]="pipelineService.pipelineStatus() === 'running'">
+        @if (pipelineService.pipelineStatus() === 'running') { <app-loading size="sm" [centered]="false" [iconOnly]="true" [decorative]="true" /> }
         {{ pipelineService.pipelineStatus() === 'running' ? 'Running…' : 'Run workflow' }}
       </button>
     </div>
@@ -32,7 +33,7 @@
       }
       <div class="canvas-column">
         @if (pipelineService.nodes().length === 0) {
-          <div class="empty-canvas"><p>No steps yet.</p><button type="button" class="button-secondary" (click)="openNodeLibrary()">Add first step</button></div>
+          <div class="empty-canvas"><p>No steps yet.</p><button mat-button type="button" class="button-secondary" (click)="openNodeLibrary()">Add first step</button></div>
         } @else {
           <app-pipeline-canvas [nodes]="pipelineService.nodes()" [edges]="pipelineService.edges()"
             [viewport]="pipelineService.viewport()" [selectedNodeId]="pipelineService.selectedNodeId()"
@@ -53,7 +54,7 @@
   @if (showExecution()) {
     <section class="execution-section" id="workflow-history">
       <div class="execution-heading"><h2>Execution history</h2>
-        <button class="button-secondary" type="button" (click)="showExecution.set(false)">Close</button></div>
+        <button mat-button class="button-secondary" type="button" (click)="showExecution.set(false)">Close</button></div>
       <app-pipeline-execution-panel [execution]="pipelineService.executionState()"
         [runHistory]="pipelineService.runHistory()" [nodes]="pipelineService.nodes()"
         [selectedTab]="pipelineService.executionTab()" (tabChange)="pipelineService.setExecutionTab($event)" />

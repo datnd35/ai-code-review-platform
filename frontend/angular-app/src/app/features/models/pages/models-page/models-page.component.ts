@@ -1,3 +1,5 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -15,7 +17,7 @@ interface ProviderFormState {
 @Component({
     selector: 'app-models-page',
     standalone: true,
-    imports: [FormsModule, LoadingComponent],
+    imports: [IconComponent, MaterialUiModule, FormsModule, LoadingComponent],
     templateUrl: './models-page.component.html',
     styleUrl: './models-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

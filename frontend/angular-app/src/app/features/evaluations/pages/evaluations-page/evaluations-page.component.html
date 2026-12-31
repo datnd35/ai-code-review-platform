@@ -1,23 +1,23 @@
 <section class="security-page">
   <header class="page-head">
     <div><h1>Security</h1><p>Inspect security checks and review their results.</p></div>
-    <button class="primary" type="button" (click)="openDraft()">New check</button>
+    <button mat-flat-button class="primary" type="button" (click)="openDraft()">New check</button>
   </header>
 
   @if (showDraft()) {
     <form class="draft-form" (submit)="$event.preventDefault(); saveDraft()">
       <h2>New security check</h2>
-      <label>Check name <input required [value]="draftName()" (input)="draftName.set($any($event.target).value)" placeholder="e.g. Authorization rules" /></label>
-      <label>Target <input required [value]="draftTarget()" (input)="draftTarget.set($any($event.target).value)" placeholder="Repository or pull request" /></label>
+      <mat-form-field appearance="outline"><mat-label>Check name</mat-label><input matInput required [value]="draftName()" (input)="draftName.set($any($event.target).value)" placeholder="e.g. Authorization rules" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Target</mat-label><input matInput required [value]="draftTarget()" (input)="draftTarget.set($any($event.target).value)" placeholder="Repository or pull request" /></mat-form-field>
       <p>Drafts are kept in this page session.</p>
-      <div class="actions"><button type="button" (click)="showDraft.set(false)">Cancel</button><button class="primary" type="submit" [disabled]="!draftName().trim() || !draftTarget().trim()">Save draft</button></div>
+      <div class="actions"><button mat-button type="button" (click)="showDraft.set(false)">Cancel</button><button mat-flat-button class="primary" type="submit" [disabled]="!draftName().trim() || !draftTarget().trim()">Save draft</button></div>
     </form>
   }
 
   <nav class="tabs" aria-label="Security sections">
-    <button type="button" [class.active]="tab() === 'checks'" (click)="setTab('checks')">Checks</button>
-    <button type="button" [class.active]="tab() === 'radar'" (click)="setTab('radar')">Radar</button>
-    <button type="button" [class.active]="tab() === 'rules'" (click)="setTab('rules')">Rules</button>
+    <button mat-button type="button" [class.active]="tab() === 'checks'" (click)="setTab('checks')">Checks</button>
+    <button mat-button type="button" [class.active]="tab() === 'radar'" (click)="setTab('radar')">Radar</button>
+    <button mat-button type="button" [class.active]="tab() === 'rules'" (click)="setTab('rules')">Rules</button>
   </nav>
 
   @if (tab() !== 'rules') {
@@ -49,7 +49,7 @@
     </section>
     @if (selected(); as run) {
       <aside class="detail">
-        <div class="card-head"><div><h2>{{ run.name }}</h2><p>{{ run.target }}</p></div><button type="button" (click)="selected.set(null)">Close</button></div>
+        <div class="card-head"><div><h2>{{ run.name }}</h2><p>{{ run.target }}</p></div><button mat-button type="button" (click)="selected.set(null)">Close</button></div>
         <div class="detail-values"><span>Status <b>{{ run.status }}</b></span><span>Cases passed <b>{{ run.status === 'Draft' ? '—' : run.passed + ' / ' + run.tests }}</b></span><span>Duration <b>{{ run.duration }}</b></span></div>
       </aside>
     }

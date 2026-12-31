@@ -11,14 +11,14 @@
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  font-size: 0.68rem;
+  font-size: 12px;
   color: var(--text-faint);
   font-family: var(--font-mono);
 }
 
 h1 {
   margin: 0.35rem 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
 }
 
 .summary {
@@ -47,10 +47,10 @@ h1 {
 
 .search span {
   color: var(--text-faint);
-  font-size: 0.8rem;
+  font-size: 14px;
 }
 
-.search input {
+.search input:not(.mat-mdc-input-element) {
   border: none;
   outline: none;
   background: transparent;
@@ -64,7 +64,7 @@ h1 {
   gap: 0.45rem;
 }
 
-select {
+select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control) {
   border: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
   background: var(--surface-paper);
   color: var(--text-ink);
@@ -82,7 +82,7 @@ select {
   height: 34px;
   padding: 0 0.65rem;
   cursor: pointer;
-  font-size: 0.74rem;
+  font-size: 14px;
   font-family: var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -97,7 +97,7 @@ select {
 
 .empty-state h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 16px;
 }
 
 .empty-state p {
@@ -131,13 +131,13 @@ select {
   margin: 0;
   color: var(--text-ink);
   font-weight: 600;
-  font-size: 0.86rem;
+  font-size: 14px;
 }
 
 .meta {
   margin: 0.25rem 0 0;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 14px;
 }
 
 .stats {
@@ -145,7 +145,7 @@ select {
   gap: 0.25rem;
   justify-items: end;
   color: var(--text-faint);
-  font-size: 0.76rem;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -154,7 +154,7 @@ select {
   background: color-mix(in srgb, var(--surface-paper) 72%, var(--surface-raised));
   border-radius: 999px;
   padding: 0.1rem 0.5rem;
-  font-size: 0.66rem;
+  font-size: 12px;
   font-family: var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.06em;

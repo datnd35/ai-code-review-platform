@@ -3,7 +3,7 @@
         <p class="kicker">SETUP / INTEGRATIONS / GITHUB</p>
         <h1>{{ pageTitle() }}</h1>
         <p>Configure authentication and import options for {{ integrationName() }} connection.</p>
-        <button type="button" class="back-button" (click)="backToConnections()">← Back to Connections</button>
+        <button mat-button type="button" class="back-button" (click)="backToConnections()"><app-icon name="arrow-left" [size]="16" /> Back to Connections</button>
     </header>
 
     @if (infoMessage()) {
@@ -14,16 +14,16 @@
 
     <section class="wizard-card" aria-label="GitHub import options">
         <div class="wizard-tabs" role="tablist" aria-label="GitHub setup steps">
-            <button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 1"
+            <button mat-button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 1"
                 [class.active]="activeStep() === 1" (click)="goToStep(1)">
                 Step 1 / Authenticate
             </button>
-            <button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 2"
+            <button mat-button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 2"
                 [class.active]="activeStep() === 2" [disabled]="!canAccessStep2()" [class.disabled]="!canAccessStep2()"
                 [attr.aria-disabled]="!canAccessStep2()" (click)="goToStep(2)">
                 Step 2 / Repositories
             </button>
-            <button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 3"
+            <button mat-button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 3"
                 [class.active]="activeStep() === 3" [disabled]="!canAccessStep3()" [class.disabled]="!canAccessStep3()"
                 [attr.aria-disabled]="!canAccessStep3()" (click)="goToStep(3)">
                 Step 3 / Import Rules
@@ -35,28 +35,24 @@
             <h3>Step 1 of 3: Authenticate to GitHub</h3>
 
             <div class="form-grid single">
-                <label>
-                    <span class="field-label">GitHub API URL <span class="required">*</span></span>
-                    <input type="text" [value]="githubApiUrl()" placeholder="https://api.github.com"
+                <div class="field-group"><mat-form-field appearance="outline"><mat-label>GitHub API URL</mat-label><input matInput type="text" [value]="githubApiUrl()" placeholder="https://api.github.com"
                         (input)="onApiUrlInput($any($event.target).value)"
-                        [class.input-invalid]="!!step1ApiUrlError()" />
+                        [class.input-invalid]="!!step1ApiUrlError()" /></mat-form-field>
                     <small>Specify GitHub API URL, for instance <code>https://api.github.com</code></small>
                     @if (step1ApiUrlError()) {
                     <small class="error">{{ step1ApiUrlError() }}</small>
                     }
-                </label>
+                </div>
 
-                <label>
-                    <span class="field-label">GitHub Personal Access Token <span class="required">*</span></span>
-                    <input type="password" [value]="githubPersonalAccessToken()"
+                <div class="field-group"><mat-form-field appearance="outline"><mat-label>GitHub Personal Access Token</mat-label><input matInput type="password" [value]="githubPersonalAccessToken()"
                         (input)="onTokenInput($any($event.target).value)" [class.input-invalid]="!!step1TokenError()"
-                        placeholder="ghp_xxxxxxxx" />
+                        placeholder="ghp_xxxxxxxx" /></mat-form-field>
                     <small>Token requires scopes: <strong>repo</strong> and
                         <strong>read:org</strong>.</small>
                     @if (step1TokenError()) {
                     <small class="error">{{ step1TokenError() }}</small>
                     }
-                </label>
+                </div>
             </div>
         </section>
         }
@@ -66,29 +62,25 @@
             <h3>Step 2 of 3: Specify repositories</h3>
 
             <div class="form-grid single">
-                <label>
-                    <span class="field-label">GitHub Organization</span>
-                    <select [value]="selectedOrganization()" (change)="onOrganizationChange($any($event.target).value)"
+                <div class="field-group"><mat-form-field appearance="outline"><mat-label>GitHub Organization</mat-label><select matNativeControl [value]="selectedOrganization()" (change)="onOrganizationChange($any($event.target).value)"
                         [disabled]="isLoadingStep2Data()">
                         <option value="">Choose organization</option>
                         @for (organization of githubOrganizations(); track organization) {
                         <option [value]="organization">{{ organization }}</option>
                         }
-                    </select>
+                    </select></mat-form-field>
                     <small>Select organization to import from. Leave empty to use personal account.</small>
-                </label>
+                </div>
 
-                <label>
-                    <span class="field-label">Parent project</span>
-                    <select [value]="selectedParentProject()"
+                <div class="field-group"><mat-form-field appearance="outline"><mat-label>Parent project</mat-label><select matNativeControl [value]="selectedParentProject()"
                         (change)="selectedParentProject.set($any($event.target).value)">
                         <option value="">Choose parent project</option>
                         @for (project of parentProjects; track project) {
                         <option [value]="project">{{ project }}</option>
                         }
-                    </select>
+                    </select></mat-form-field>
                     <small>Imported repositories will be grouped under this project.</small>
-                </label>
+                </div>
 
                 <div class="toggle-row">
                     <div>
@@ -102,17 +94,15 @@
                 </div>
 
                 @if (!importAllRepositories()) {
-                <label>
-                    <span class="field-label">GitHub repositories to import <span class="required">*</span></span>
-                    <select [value]="selectedRepository()" (change)="onRepositorySelection($any($event.target).value)"
+                <div class="field-group"><mat-form-field appearance="outline"><mat-label>GitHub repositories to import</mat-label><select matNativeControl [value]="selectedRepository()" (change)="onRepositorySelection($any($event.target).value)"
                         [class.input-invalid]="!!step2RepositoryError()" [disabled]="isLoadingRepositories()">
                         <option value="">Choose repositories...</option>
                         @for (repository of availableRepositories(); track repository) {
                         <option [value]="repository">{{ repository }}</option>
                         }
-                    </select>
+                    </select></mat-form-field>
                     @if (isLoadingStep2Data() || isLoadingRepositories()) {
-                    <app-loading message="Loading repositories..." size="sm"></app-loading>
+                    <app-loading message="Loading repositories..." size="sm" [centered]="false"></app-loading>
                     }
                     @if (step2LoadError()) {
                     <small class="error">{{ step2LoadError() }}</small>
@@ -120,7 +110,7 @@
                     @if (step2RepositoryError()) {
                     <small class="error">{{ step2RepositoryError() }}</small>
                     }
-                </label>
+                </div>
                 }
             </div>
         </section>
@@ -131,12 +121,10 @@
             <h3>Step 3 of 3: Specify import options</h3>
 
             <div class="form-grid double">
-                <label>
-                    <span class="field-label">Public roles</span>
-                    <input type="text" [value]="publicRoles()" (input)="onPublicRolesInput($any($event.target).value)"
-                        placeholder="dev, qa, manager" />
+                <div class="field-group"><mat-form-field appearance="outline"><mat-label>Public roles</mat-label><input matInput type="text" [value]="publicRoles()" (input)="onPublicRolesInput($any($event.target).value)"
+                        placeholder="dev, qa, manager" /></mat-form-field>
                     <small>Comma-separated OneDev roles for imported objects visibility.</small>
-                </label>
+                </div>
 
                 <div class="toggle-row compact">
                     <div>
@@ -148,35 +136,31 @@
                     </button>
                 </div>
 
-                <label>
-                    <span class="field-label">Closed issue state <span class="required">*</span></span>
-                    <select [value]="selectedClosedIssueState()"
+                <div class="field-group"><mat-form-field appearance="outline"><mat-label>Closed issue state</mat-label><select matNativeControl [value]="selectedClosedIssueState()"
                         (change)="onClosedIssueStateChange($any($event.target).value)"
                         [class.input-invalid]="!!step3ClosedIssueStateError()" [disabled]="!importIssues()">
                         <option value="">Choose state...</option>
                         @for (state of issueStates; track state) {
                         <option [value]="state">{{ state }}</option>
                         }
-                    </select>
+                    </select></mat-form-field>
                     @if (step3ClosedIssueStateError()) {
                     <small class="error">{{ step3ClosedIssueStateError() }}</small>
                     }
-                </label>
+                </div>
 
-                <label>
-                    <span class="field-label">Assignees issue field <span class="required">*</span></span>
-                    <select [value]="selectedAssigneeField()"
+                <div class="field-group"><mat-form-field appearance="outline"><mat-label>Assignees issue field</mat-label><select matNativeControl [value]="selectedAssigneeField()"
                         (change)="onAssigneeFieldChange($any($event.target).value)"
                         [class.input-invalid]="!!step3AssigneeFieldError()" [disabled]="!importIssues()">
                         <option value="">Choose field...</option>
                         @for (field of assigneeFields; track field) {
                         <option [value]="field">{{ field }}</option>
                         }
-                    </select>
+                    </select></mat-form-field>
                     @if (step3AssigneeFieldError()) {
                     <small class="error">{{ step3AssigneeFieldError() }}</small>
                     }
-                </label>
+                </div>
             </div>
 
             @if (!importIssues()) {
@@ -199,7 +183,7 @@
                         <option [value]="field">{{ field }}</option>
                         }
                     </select>
-                    <button type="button" class="icon-btn" aria-label="Clear mapping" [disabled]="!importIssues()"
+                    <button mat-button type="button" class="icon-btn" aria-label="Clear mapping" [disabled]="!importIssues()"
                         (click)="clearLabelMapping(i)">🗑</button>
                 </div>
                 }
@@ -209,7 +193,7 @@
                 }
 
                 <div class="mapping-actions">
-                    <button type="button" class="ghost-inline" (click)="resetDefaultLabelMappings()">Reset default
+                    <button mat-button type="button" class="ghost-inline" (click)="resetDefaultLabelMappings()">Reset default
                         labels</button>
                 </div>
 
@@ -221,12 +205,12 @@
         }
 
         <div class="wizard-footer">
-            <button type="button" class="ghost" [disabled]="activeStep() === 1 || isCheckingToken()"
+            <button mat-button type="button" class="ghost" [disabled]="activeStep() === 1 || isCheckingToken()"
                 (click)="previousStep()">Previous</button>
-            @if (activeStep() < 3) { <button type="button" class="primary" [disabled]="isCheckingToken()"
-                (click)="nextStep()">{{ isCheckingToken() ? 'Checking...' : 'Next' }}</button>
+            @if (activeStep() < 3) { <button mat-button type="button" class="primary" [disabled]="isCheckingToken()"
+                (click)="nextStep()">@if (isCheckingToken()) { <app-loading size="sm" [centered]="false" [iconOnly]="true" [decorative]="true" /> } {{ isCheckingToken() ? 'Checking...' : 'Next' }}</button>
                 } @else {
-                <button type="button" class="primary" [disabled]="isSavingOptions()" (click)="saveOptions()">{{
+                <button mat-button type="button" class="primary" [disabled]="isSavingOptions()" (click)="saveOptions()">@if (isSavingOptions()) { <app-loading size="sm" [centered]="false" [iconOnly]="true" [decorative]="true" /> } {{
                     isSavingOptions() ? 'Saving...' : 'Save options' }}</button>
                 }
         </div>

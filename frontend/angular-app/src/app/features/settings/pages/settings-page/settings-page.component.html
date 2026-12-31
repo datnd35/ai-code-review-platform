@@ -4,58 +4,58 @@
     <div class="head-actions">
       <span class="feedback" role="status" *ngIf="saved">Saved locally</span>
       <span class="error" role="alert" *ngIf="saveError">{{ errorMessage }}</span>
-      <button class="primary" type="button" (click)="save()" [disabled]="!dirty">Save changes</button>
+      <button mat-flat-button class="primary" type="button" (click)="save()" [disabled]="!dirty">Save changes</button>
     </div>
   </header>
-  <nav class="settings-tabs" aria-label="Settings sections">
-    <button type="button" *ngFor="let section of sections" [class.active]="activeSection === section"
+  <nav mat-tab-nav-bar [tabPanel]="settingsTabPanel" aria-label="Settings sections">
+    <button mat-tab-link type="button" *ngFor="let section of sections" [active]="activeSection === section"
       [attr.aria-current]="activeSection === section ? 'page' : null" (click)="selectSection(section)">{{ section }}</button>
   </nav>
-  <main class="settings-content">
+  <mat-tab-nav-panel #settingsTabPanel><main class="settings-content">
     <section *ngIf="activeSection === 'General'">
       <h2>General</h2>
       <div class="fields">
-        <label class="full">Workspace name<input [(ngModel)]="workspaceName" /></label>
-        <label>Default branch<input [(ngModel)]="defaultBranch" /></label>
-        <label>Language<select [(ngModel)]="language"><option>English</option><option>Vietnamese</option></select></label>
-        <label class="full">Timezone<select [(ngModel)]="timezone"><option>Asia/Ho_Chi_Minh</option><option>UTC</option><option>Europe/Madrid</option></select></label>
+        <mat-form-field appearance="outline" class="full"><mat-label>Workspace name</mat-label><input matInput [(ngModel)]="workspaceName" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Default branch</mat-label><input matInput [(ngModel)]="defaultBranch" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Language</mat-label><select matNativeControl [(ngModel)]="language"><option>English</option><option>Vietnamese</option></select></mat-form-field>
+        <mat-form-field appearance="outline" class="full"><mat-label>Timezone</mat-label><select matNativeControl [(ngModel)]="timezone"><option>Asia/Ho_Chi_Minh</option><option>UTC</option><option>Europe/Madrid</option></select></mat-form-field>
       </div>
     </section>
     <section *ngIf="activeSection === 'Review'">
       <h2>Review</h2>
       <div class="fields">
-        <label>Review mode<select [(ngModel)]="reviewMode"><option>Automatic + manual</option><option>Manual only</option><option>Automatic only</option></select></label>
-        <label>Maximum concurrent reviews<input type="number" min="1" max="10" [(ngModel)]="maxConcurrentReviews" /></label>
+        <mat-form-field appearance="outline"><mat-label>Review mode</mat-label><select matNativeControl [(ngModel)]="reviewMode"><option>Automatic + manual</option><option>Manual only</option><option>Automatic only</option></select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Maximum concurrent reviews</mat-label><input matInput type="number" min="1" max="10" [(ngModel)]="maxConcurrentReviews" /></mat-form-field>
       </div>
       <div class="toggle-row"><div><strong>Auto-review new pull requests</strong><p>Start a review when a PR is opened or updated.</p></div>
-        <button class="toggle" type="button" role="switch" aria-label="Auto-review new pull requests" [attr.aria-checked]="autoReviewOnPr" [class.on]="autoReviewOnPr" (click)="autoReviewOnPr = !autoReviewOnPr"><i></i></button></div>
+        <mat-slide-toggle [checked]="autoReviewOnPr" (change)="autoReviewOnPr = $event.checked" aria-label="Auto-review new pull requests"></mat-slide-toggle></div>
       <div class="toggle-row"><div><strong>Include draft pull requests</strong><p>Allow automatic reviews of draft PRs.</p></div>
-        <button class="toggle" type="button" role="switch" aria-label="Include draft pull requests" [attr.aria-checked]="includeDraftPrs" [class.on]="includeDraftPrs" (click)="includeDraftPrs = !includeDraftPrs"><i></i></button></div>
+        <mat-slide-toggle [checked]="includeDraftPrs" (change)="includeDraftPrs = $event.checked" aria-label="Include draft pull requests"></mat-slide-toggle></div>
     </section>
     <section *ngIf="activeSection === 'AI Engine'">
       <h2>AI Engine</h2>
-      <div class="fields"><label>Maximum concurrent reviews<input type="number" min="1" max="10" [(ngModel)]="maxConcurrentReviews" /></label></div>
-      <div class="link-row"><div><strong>Models</strong><p>Manage model providers and configuration.</p></div><a routerLink="/models">Manage →</a></div>
+      <div class="fields"><mat-form-field appearance="outline"><mat-label>Maximum concurrent reviews</mat-label><input matInput type="number" min="1" max="10" [(ngModel)]="maxConcurrentReviews" /></mat-form-field></div>
+      <div class="link-row"><div><strong>Models</strong><p>Manage model providers and configuration.</p></div><a routerLink="/models">Manage <app-icon name="arrow-right" [size]="16" /></a></div>
     </section>
     <section *ngIf="activeSection === 'Integrations'">
       <h2>Integrations</h2>
-      <div class="link-row"><div><strong>Connections</strong><p>Manage repository provider connections.</p></div><a routerLink="/connections">Manage →</a></div>
-      <div class="link-row"><div><strong>Traces</strong><p>Inspect review execution traces.</p></div><a routerLink="/traces-logs">View →</a></div>
+      <div class="link-row"><div><strong>Connections</strong><p>Manage repository provider connections.</p></div><a routerLink="/connections">Manage <app-icon name="arrow-right" [size]="16" /></a></div>
+      <div class="link-row"><div><strong>Traces</strong><p>Inspect review execution traces.</p></div><a routerLink="/traces-logs">View <app-icon name="arrow-right" [size]="16" /></a></div>
     </section>
     <section *ngIf="activeSection === 'Security'">
       <h2>Security</h2>
       <div class="toggle-row"><div><strong>Require approval for write actions</strong><p>Require explicit approval for code changes and external actions.</p></div>
-        <button class="toggle" type="button" role="switch" aria-label="Require approval for write actions" [attr.aria-checked]="requireHumanApproval" [class.on]="requireHumanApproval" (click)="requireHumanApproval = !requireHumanApproval"><i></i></button></div>
+        <mat-slide-toggle [checked]="requireHumanApproval" (change)="requireHumanApproval = $event.checked" aria-label="Require approval for write actions"></mat-slide-toggle></div>
       <div class="toggle-row"><div><strong>Redact secrets in logs</strong><p>Mask detected credentials in stored traces.</p></div>
-        <button class="toggle" type="button" role="switch" aria-label="Redact secrets in logs" [attr.aria-checked]="redactSecrets" [class.on]="redactSecrets" (click)="redactSecrets = !redactSecrets"><i></i></button></div>
-      <div class="fields"><label>Log retention<select [(ngModel)]="retainLogs"><option>7 days</option><option>30 days</option><option>90 days</option><option>Indefinite</option></select></label></div>
+        <mat-slide-toggle [checked]="redactSecrets" (change)="redactSecrets = $event.checked" aria-label="Redact secrets in logs"></mat-slide-toggle></div>
+      <div class="fields"><mat-form-field appearance="outline"><mat-label>Log retention</mat-label><select matNativeControl [(ngModel)]="retainLogs"><option>7 days</option><option>30 days</option><option>90 days</option><option>Indefinite</option></select></mat-form-field></div>
     </section>
     <section *ngIf="activeSection === 'Notifications'">
       <h2>Notifications</h2>
-      <div class="toggle-row"><div><strong>Review completed</strong><p>Notify when a review finishes.</p></div><button class="toggle" type="button" role="switch" aria-label="Review completed" [attr.aria-checked]="reviewCompletedNotifications" [class.on]="reviewCompletedNotifications" (click)="reviewCompletedNotifications = !reviewCompletedNotifications"><i></i></button></div>
-      <div class="toggle-row"><div><strong>Review failed</strong><p>Notify when a review needs intervention.</p></div><button class="toggle" type="button" role="switch" aria-label="Review failed" [attr.aria-checked]="reviewFailedNotifications" [class.on]="reviewFailedNotifications" (click)="reviewFailedNotifications = !reviewFailedNotifications"><i></i></button></div>
-      <div class="toggle-row"><div><strong>Critical findings</strong><p>Notify when critical issues are detected.</p></div><button class="toggle" type="button" role="switch" aria-label="Critical findings" [attr.aria-checked]="criticalFindingNotifications" [class.on]="criticalFindingNotifications" (click)="criticalFindingNotifications = !criticalFindingNotifications"><i></i></button></div>
+      <div class="toggle-row"><div><strong>Review completed</strong><p>Notify when a review finishes.</p></div><mat-slide-toggle [checked]="reviewCompletedNotifications" (change)="reviewCompletedNotifications = $event.checked" aria-label="Review completed"></mat-slide-toggle></div>
+      <div class="toggle-row"><div><strong>Review failed</strong><p>Notify when a review needs intervention.</p></div><mat-slide-toggle [checked]="reviewFailedNotifications" (change)="reviewFailedNotifications = $event.checked" aria-label="Review failed"></mat-slide-toggle></div>
+      <div class="toggle-row"><div><strong>Critical findings</strong><p>Notify when critical issues are detected.</p></div><mat-slide-toggle [checked]="criticalFindingNotifications" (change)="criticalFindingNotifications = $event.checked" aria-label="Critical findings"></mat-slide-toggle></div>
     </section>
-  </main>
+  </main></mat-tab-nav-panel>
   <p class="storage-note">Preferences are saved in this browser.</p>
 </div>

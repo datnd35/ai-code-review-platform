@@ -1,3 +1,4 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
 type EvalStatus = 'Passed' | 'Failed' | 'Running' | 'Draft';
@@ -16,7 +17,7 @@ interface EvalRun {
 
 @Component({
   selector: 'app-evaluations-page',
-  standalone: true,
+  standalone: true, imports: [MaterialUiModule],
   templateUrl: './evaluations-page.component.html',
   styleUrl: './evaluations-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

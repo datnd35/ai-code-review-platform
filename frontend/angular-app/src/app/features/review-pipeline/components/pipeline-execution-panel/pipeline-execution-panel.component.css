@@ -19,7 +19,7 @@ header {
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 0.66rem;
+  font-size: 12px;
   color: var(--text-faint);
   font-family: var(--font-mono);
 }
@@ -27,7 +27,7 @@ header {
 .meta {
   margin: 0.24rem 0 0;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 14px;
 }
 
 .tabs {
@@ -43,7 +43,7 @@ header {
   border-radius: 4px;
   height: 28px;
   padding: 0 0.55rem;
-  font-size: 0.68rem;
+  font-size: 12px;
   font-family: var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -51,7 +51,7 @@ header {
 }
 
 .tab.active {
-  border-color: color-mix(in srgb, var(--accent) 70%, var(--rule));
+  border-color: color-mix(in srgb, var(--accent-fg) 70%, var(--rule));
   background: color-mix(in srgb, var(--accent) 24%, var(--surface-paper));
   color: var(--accent-fg);
 }
@@ -59,7 +59,7 @@ header {
 .empty {
   margin: 0;
   color: var(--text-faint);
-  font-size: 0.78rem;
+  font-size: 14px;
 }
 
 .results-list {
@@ -82,14 +82,14 @@ header {
 
 .name {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 14px;
   color: var(--text-ink);
   font-weight: 600;
 }
 
 .summary {
   margin: 0.2rem 0 0;
-  font-size: 0.74rem;
+  font-size: 14px;
   color: var(--text-faint);
 }
 
@@ -105,7 +105,7 @@ header {
   background: color-mix(in srgb, var(--surface-raised) 60%, transparent);
   border-radius: 999px;
   padding: 0.1rem 0.4rem;
-  font-size: 0.64rem;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-faint);
   text-transform: uppercase;

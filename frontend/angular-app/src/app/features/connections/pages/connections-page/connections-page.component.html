@@ -74,12 +74,12 @@
               <span class="status-dot" [attr.data-status]="integration.status"></span>
               <span class="status-label">{{ integration.status === 'installed' ? 'Connected' : 'Not connected' }}</span>
               <span class="divider">·</span>
-              <button type="button" class="link-button">Learn more <span aria-hidden="true">↗</span></button>
+              <button mat-button type="button" class="link-button">Learn more <span aria-hidden="true"><app-icon name="arrow-up-right" [size]="16" /></span></button>
             </p>
           </div>
         </div>
 
-        <button type="button" class="action-button" [attr.data-primary]="integration.status !== 'installed'"
+        <button mat-button type="button" class="action-button" [attr.data-primary]="integration.status !== 'installed'"
           (click)="integration.status === 'installed' ? addAnother(integration) : install(integration)">
           @if (integration.status === 'installed') {
           <span aria-hidden="true">＋</span> Add another
@@ -91,7 +91,7 @@
 
       @if (integration.status === 'installed' && integration.connections?.length) {
       <div class="connections-list">
-        <div class="connected-label"><span class="connected-check">✓</span> Connected accounts</div>
+        <div class="connected-label"><span class="connected-check"><app-icon name="check" [size]="16" /></span> Connected accounts</div>
         @for (connection of integration.connections; track connection.name) {
         <div class="connection-row">
           <div class="connection-name-wrap">
@@ -102,9 +102,9 @@
             </div>
           </div>
           <div class="connection-actions">
-            <button type="button" class="subtle-link" (click)="configure(integration, connection.name)">Manage <span
-                aria-hidden="true">›</span></button>
-            <button type="button" class="subtle-link danger"
+            <button mat-button type="button" class="subtle-link" (click)="configure(integration, connection.name)">Manage <span
+                aria-hidden="true"><app-icon name="chevron-right" [size]="16" /></span></button>
+            <button mat-button type="button" class="subtle-link danger"
               (click)="remove(integration, connection.name)">Remove</button>
           </div>
         </div>

@@ -5,30 +5,21 @@
             placeholder="Search repositories..." />
     </label>
 
-    <label>
-        Visibility
-        <select [ngModel]="visibility" (ngModelChange)="visibilityChange.emit($event)">
+    <mat-form-field appearance="outline"><mat-label>Visibility</mat-label><select matNativeControl [ngModel]="visibility" (ngModelChange)="visibilityChange.emit($event)">
             <option value="ALL">All</option>
             <option value="PUBLIC">Public</option>
             <option value="PRIVATE">Private</option>
-        </select>
-    </label>
+        </select></mat-form-field>
 
-    <label>
-        Status
-        <select [ngModel]="status" (ngModelChange)="statusChange.emit($event)">
+    <mat-form-field appearance="outline"><mat-label>Status</mat-label><select matNativeControl [ngModel]="status" (ngModelChange)="statusChange.emit($event)">
             <option value="ALL">All</option>
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
-        </select>
-    </label>
+        </select></mat-form-field>
 
-    <label>
-        Sort
-        <select [ngModel]="sortBy" (ngModelChange)="sortByChange.emit($event)">
+    <mat-form-field appearance="outline"><mat-label>Sort</mat-label><select matNativeControl [ngModel]="sortBy" (ngModelChange)="sortByChange.emit($event)">
             <option value="RECENTLY_ADDED">Recently Added</option>
             <option value="RECENTLY_UPDATED">Recently Updated</option>
             <option value="NAME_ASC">Name A-Z</option>
-        </select>
-    </label>
+        </select></mat-form-field>
 </section>

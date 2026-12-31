@@ -18,15 +18,16 @@
         [class.failed]="graphStatus() === 'failed'" [class.partial]="graphStatus() === 'partial'">
         <i></i>{{ graphStatus() === 'ready' ? 'No execution' : graphStatus() | uppercase }}
       </span>
-      <button class="button-secondary" type="button" (click)="showExecution.set(!showExecution())">
+      <button mat-button class="button-secondary" type="button" (click)="showExecution.set(!showExecution())">
         {{ showExecution() ? 'Hide events' : 'Show events' }}
       </button>
       @if (error() && selectedReviewId()) {
-      <button class="button-secondary" type="button" (click)="refreshExecution()">Retry loading</button>
+      <button mat-button class="button-secondary" type="button" (click)="refreshExecution()">Retry loading</button>
       }
-      <button class="button-primary" type="button" (click)="runReview()"
+      <button mat-flat-button class="button-primary" type="button" (click)="runReview()"
         [disabled]="!selectedPullRequest() || creatingReview() || graphStatus() === 'pending' || graphStatus() === 'running'">
-        {{ creatingReview() ? 'Starting…' : '▶ Run review' }}
+        @if (creatingReview()) { <app-loading size="sm" [centered]="false" [iconOnly]="true" [decorative]="true" /> }
+        @if (creatingReview()) { Starting… } @else { <app-icon name="play" [size]="16" /> Run review }
       </button>
     </div>
   </header>
@@ -38,7 +39,7 @@
   <div class="state-banner error" role="alert">{{ pullRequestsError() }}</div>
   }
   @if (loading()) {
-  <div class="state-banner">Loading workflow and pull requests…</div>
+  <div class="state-banner"><app-loading message="Loading workflow and pull requests…" /></div>
   }
   @if (executionNotFound()) {
   <div class="state-banner">PR đã chọn chưa có execution record. Chạy review để tạo execution mới.</div>
@@ -72,9 +73,9 @@
     <div class="toolbar-left">
       <span class="workflow-name">{{ workflow()?.name ?? 'Review workflow' }}</span>
       <span class="workflow-count">{{ nodes().length }} steps</span>
-      <button type="button" [class.active]="selectedFilter() === 'all'" (click)="setFilter('all')">All</button>
-      <button type="button" [class.active]="selectedFilter() === 'ai'" (click)="setFilter('ai')">Review</button>
-      <button type="button" [class.active]="selectedFilter() === 'system'" (click)="setFilter('system')">System</button>
+      <button mat-button type="button" [class.active]="selectedFilter() === 'all'" (click)="setFilter('all')">All</button>
+      <button mat-button type="button" [class.active]="selectedFilter() === 'ai'" (click)="setFilter('ai')">Review</button>
+      <button mat-button type="button" [class.active]="selectedFilter() === 'system'" (click)="setFilter('system')">System</button>
     </div>
   </div>
 
@@ -107,7 +108,7 @@
             [class.failed]="node.status === 'failed'" [class.partial]="node.status === 'partial'"
             [class.idle]="node.status === 'pending' || node.status === 'skipped' || node.status === 'not_applicable'"
             [style.left.px]="node.x" [style.top.px]="node.y" (click)="selectNode(node.id)">
-            <span class="node-icon">{{ node.icon }}</span>
+            <span class="node-icon"><app-icon [name]="node.icon" /></span>
             <span class="node-copy"><small>{{ node.category | uppercase }}</small><strong>{{ node.name }}</strong></span>
             <span class="node-status">{{ nodeIcon(node.status) }}</span>
           </button>
@@ -178,7 +179,7 @@
       <article class="timeline-step" [class.event-error]="event.level === 'error'"
         [class.event-warning]="event.level === 'warning'" [class.event-selected]="event.node_id === selectedNodeId()"
         (click)="selectEvent(event)">
-        <span class="timeline-check">{{ event.level === 'error' ? '×' : event.level === 'warning' ? '!' : '·' }}</span>
+        <span class="timeline-check"><app-icon [name]="event.level === 'error' ? 'close' : event.level === 'warning' ? 'flag' : 'circle-dot'" [size]="14" /></span>
         <div><strong>{{ eventNodeName(event) }}</strong><small class="event-message" [title]="event.message">
           {{ event.message }}{{ event.message_truncated ? '…' : '' }} · {{ formatDate(event.occurred_at) }}</small>
           @if (event.metadata['tool']) { <small>Tool: {{ event.metadata['tool'] }}</small> }
@@ -192,13 +193,14 @@
     </p>
     }
     @if (eventsNextCursor()) {
-    <button class="button-secondary older-events" type="button" (click)="loadOlderEvents()" [disabled]="loadingOlderEvents()">
+    <button mat-button class="button-secondary older-events" type="button" (click)="loadOlderEvents()" [disabled]="loadingOlderEvents()">
+      @if (loadingOlderEvents()) { <app-loading size="sm" [centered]="false" [iconOnly]="true" [decorative]="true" /> }
       {{ loadingOlderEvents() ? 'Loading…' : 'Load older events' }}
     </button>
     }
     @if (execution(); as detail) {
     <nav class="execution-links" aria-label="Related review links">
-      <a [href]="reviewHistoryUrl()">Open Review History ↗</a>
+      <a [href]="reviewHistoryUrl()">Open Review History <app-icon name="arrow-up-right" [size]="16" /></a>
       @if (detail.execution.trace_id) {
       @if (detail.execution.trace_url) {
       <a [href]="detail.execution.trace_url" target="_blank" rel="noopener noreferrer">

@@ -3,16 +3,16 @@ f-flow { display: block; height: 100%; overflow: hidden; background: var(--surfa
   background-image: radial-gradient(var(--rule) 1px, transparent 1px); background-size: 18px 18px; }
 .flow-node { box-sizing: border-box; width: 220px; min-height: 120px; padding: 10px 12px; display: grid; gap: 5px;
   border: 1px solid var(--rule-hard); border-radius: 8px; background: var(--surface-paper); color: var(--text-ink);
-  font: 12px/1.35 var(--font-sans); cursor: grab; }
-.flow-node.selected { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
+  font: 14px/1.35 var(--font-sans); cursor: grab; }
+.flow-node.selected { border-color: var(--accent-fg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
 .flow-node.failed { border-color: var(--bad); }
-.node-heading { display: flex; align-items: center; justify-content: space-between; color: var(--text-muted); font: 600 10px var(--font-sans); }
-.node-heading button { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 16px; }
+.node-heading { display: flex; align-items: center; justify-content: space-between; color: var(--text-muted); font: 600 12px var(--font-sans); }
+.node-heading button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 16px; }
 .flow-node strong { font-size: 14px; }
 .flow-node p { margin: 0; color: var(--text-muted); }
 .flow-node small { color: var(--text-faint); text-transform: capitalize; }
 .port { position: absolute; top: 50%; transform: translateY(-50%); width: 16px; height: 16px;
-  border: 2px solid var(--accent); border-radius: 50%; background: var(--surface-paper); cursor: crosshair; }
+  border: 2px solid var(--accent-fg); border-radius: 50%; background: var(--surface-paper); cursor: crosshair; }
 .port:hover { background: var(--accent); }
 .input { left: -9px; }.output { right: -9px; }
 

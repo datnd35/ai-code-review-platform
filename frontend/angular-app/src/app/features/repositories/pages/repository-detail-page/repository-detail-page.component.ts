@@ -1,3 +1,4 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -6,7 +7,7 @@ import { RepositoryService } from '../../services/repository.service';
 @Component({
     selector: 'app-repository-detail-page',
     standalone: true,
-    imports: [RouterLink],
+    imports: [IconComponent, RouterLink],
     templateUrl: './repository-detail-page.component.html',
     styleUrl: './repository-detail-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

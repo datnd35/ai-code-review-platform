@@ -10,8 +10,8 @@
         (click)="nodeSelect.emit(item.node.id)" (keydown.enter)="nodeSelect.emit(item.node.id)" tabindex="0">
         <span fConnector fConnectorType="target" [fConnectorId]="item.node.id + ':in'" class="port input" title="Input"></span>
         <div class="node-heading"><span>{{ item.node.category }}</span>
-          <button type="button" title="Delete step" (pointerdown)="$event.stopPropagation()"
-            (click)="$event.stopPropagation(); nodeDelete.emit(item.node.id)">×</button></div>
+          <button mat-button type="button" title="Delete step" (pointerdown)="$event.stopPropagation()"
+            (click)="$event.stopPropagation(); nodeDelete.emit(item.node.id)"><app-icon name="close" [size]="16" /></button></div>
         <strong>{{ item.node.name }}</strong>
         <p>{{ item.node.description }}</p>
         <small>{{ item.node.status }}</small>

@@ -10,7 +10,7 @@
 
 .log-list p {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 14px;
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -20,7 +20,7 @@
 
 .level,
 .time {
-  font-size: 0.64rem;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   font-family: var(--font-mono);
@@ -53,5 +53,5 @@
 .empty {
   margin: 0;
   color: var(--text-faint);
-  font-size: 0.78rem;
+  font-size: 14px;
 }

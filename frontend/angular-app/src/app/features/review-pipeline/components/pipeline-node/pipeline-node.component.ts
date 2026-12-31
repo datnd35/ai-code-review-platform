@@ -1,10 +1,12 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 
 import { PipelineNode } from '../../models/pipeline.models';
 
 @Component({
     selector: 'app-pipeline-node',
-    standalone: true,
+    standalone: true, imports: [IconComponent, MaterialUiModule],
     templateUrl: './pipeline-node.component.html',
     styleUrl: './pipeline-node.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

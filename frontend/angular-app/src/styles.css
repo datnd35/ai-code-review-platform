@@ -1,9 +1,11 @@
+@import './material-theme.css';
+
 :root {
   color-scheme: light;
   font-family: var(--font-sans);
 
   --font-serif: Georgia, 'Times New Roman', serif;
-  --font-sans: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --surface-bg: #f7f8f7;
@@ -27,16 +29,23 @@
 
   --shadow-soft: none;
   --border-color: var(--rule);
-  --border-subtle: color-mix(in srgb, #292a25 12%, #eae9e1);
+  --border-subtle: var(--rule);
   --surface-primary: var(--surface-bg);
   --surface-secondary: var(--surface-sidebar);
   --text-primary: var(--text-ink);
   --text-secondary: var(--text-faint);
   --accent-primary: var(--accent);
   --border-width: 1px;
-  --radius-sm: 3px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --type-caption: 12px;
+  --type-body: 14px;
+  --type-label: 16px;
+  --type-section: 18px;
+  --type-title: 28px;
+  --control-height: 40px;
+  --space-page: clamp(16px, 2.2vw, 32px);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-xl: 10px;
 }
 
@@ -72,4 +81,78 @@ app-pipeline-canvas f-flow .f-connection .f-connection-drag-handle {
 
 app-pipeline-canvas f-flow .f-connection.f-selected .f-connection-path {
   stroke: var(--ok);
+}
+
+/* Shared Material controls and workspace surfaces */
+mat-form-field { width: 100%; min-width: 0; }
+mat-form-field.full { grid-column: 1 / -1; }
+mat-slide-toggle { flex-shrink: 0; }
+.mat-mdc-button, .mat-mdc-unelevated-button, .mat-mdc-outlined-button { font-family: var(--font-sans); letter-spacing: 0; }
+.mat-mdc-unelevated-button { --mdc-filled-button-container-color: #285a40; --mdc-filled-button-label-text-color: #fff; }
+.mat-mdc-button:focus-visible, .mat-mdc-unelevated-button:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.mat-mdc-tab-nav-bar { --mdc-tab-indicator-active-indicator-color: var(--accent-fg); }
+h1 { font-family: var(--font-sans) !important; letter-spacing: -.035em; }
+.mat-mdc-card { --mdc-elevated-card-container-color: var(--surface-paper); --mdc-elevated-card-container-elevation: none; border: 1px solid var(--rule); }
+.mat-mdc-form-field { --mdc-outlined-text-field-focus-outline-color: var(--accent-fg); --mdc-outlined-text-field-focus-label-text-color: var(--accent-fg); }
+.field-group { display: grid; gap: 4px; min-width: 0; }
+.field-group small { color: var(--text-muted); }
+.field-group small.error { color: var(--bad); }
+
+/* Match inline indicators to the foreground of their Material buttons. */
+.mat-mdc-unelevated-button app-loading, .mat-mdc-raised-button app-loading {
+  --loading-indicator-color: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  app-loading .mdc-circular-progress__indeterminate-circle-graphic,
+  app-loading .mdc-circular-progress__indeterminate-circle-graphic *,
+  app-loading .mdc-circular-progress__indeterminate-circle-container,
+  app-loading .mdc-circular-progress__indeterminate-circle-graphic,
+  app-loading .mdc-circular-progress__indeterminate-circle-container *,
+  app-loading .mdc-circular-progress__svg {
+    animation: none !important;
+  }
+}
+
+
+/* Workspace typography and controls */
+body { font: 400 var(--type-body)/1.5 var(--font-sans); }
+main.content :is(.connections-page, .github-import-page, .dependency-page, .security-page,
+  .memory-page, .model-arena-page, .models-page, .analytics-page, .pull-requests-page,
+  .repositories-page, .detail-shell, .workspace-panel, .review-pipeline-page, .settings-page,
+  .tools-page, .trace-page) {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-page);
+}
+main.content :is(.page-head, .page-header, .page-heading, .review-page-heading, .page-header) {
+  gap: 16px;
+}
+main.content :is(h1) {
+  font: 650 var(--type-title)/1.2 var(--font-sans);
+  letter-spacing: -.035em;
+}
+main.content :is(h2) { font-family: var(--font-sans); }
+.mat-mdc-button-base:not(.mat-mdc-tab-link) {
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.mat-mdc-button-base:not(.mat-mdc-tab-link):not(.mat-mdc-icon-button) {
+  min-height: var(--control-height);
+  border-radius: var(--radius-md);
+}
+.mat-mdc-unelevated-button:not(:disabled) {
+  background-color: var(--accent-fg) !important;
+  color: #fff !important;
+}
+.mat-mdc-outlined-button:not(:disabled) {
+  border-color: var(--rule-hard) !important;
+  color: var(--text-ink) !important;
+  background-color: var(--surface-paper) !important;
+}
+.mat-mdc-tab-link { font-family: var(--font-sans); font-size: var(--type-body); letter-spacing: 0; }
+.mat-mdc-form-field { font-family: var(--font-sans); font-size: var(--type-body); }
+@media (max-width: 767px) {
+  main.content :is(.page-head, .page-header, .review-page-heading) { flex-wrap: wrap; }
 }

@@ -37,12 +37,12 @@ label {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  font-size: 0.8rem;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
-select,
-input {
+select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control),
+input:not(.mat-mdc-input-element) {
   height: 40px;
   border: 1px solid var(--rule);
   border-radius: 10px;
@@ -86,11 +86,11 @@ input {
 .full-name {
   margin: 0.15rem 0 0;
   color: var(--text-faint);
-  font-size: 0.8rem;
+  font-size: 14px;
 }
 
 .badge {
-  font-size: 0.75rem;
+  font-size: 14px;
   border-radius: 999px;
   padding: 0.18rem 0.55rem;
   background: color-mix(in srgb, var(--accent) 24%, var(--surface-bg));
@@ -114,7 +114,7 @@ footer {
   margin-top: 1rem;
 }
 
-button {
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) {
   border: 1px solid var(--rule);
   border-radius: 9px;
   height: 40px;
@@ -125,13 +125,13 @@ button {
   color: var(--text-ink);
 }
 
-button.primary {
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link).primary {
   background: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--text-ink));
+  border-color: color-mix(in srgb, var(--accent-fg) 60%, var(--text-ink));
   color: var(--text-ink);
 }
 
-button[disabled] {
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link)[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
 }

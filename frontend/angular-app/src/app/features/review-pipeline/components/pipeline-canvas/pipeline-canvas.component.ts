@@ -1,3 +1,5 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { FCanvasChangeEvent, FCanvasComponent, FCreateConnectionEvent, FFlowModule, FMoveNodesEvent } from '@foblex/flow';
 import { PipelineEdge, PipelineNode, ViewportState } from '../../models/pipeline.models';
@@ -5,7 +7,7 @@ import { PipelineEdge, PipelineNode, ViewportState } from '../../models/pipeline
 @Component({
   selector: 'app-pipeline-canvas',
   standalone: true,
-  imports: [FFlowModule],
+  imports: [IconComponent, MaterialUiModule, FFlowModule],
   templateUrl: './pipeline-canvas.component.html',
   styleUrl: './pipeline-canvas.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +36,14 @@ export class PipelineCanvasComponent {
   onNodesRendered(): void {
     if (this.fitted || !this.viewNodes.length) return;
     this.fitted = true;
-    requestAnimationFrame(() => this.canvas?.fitToScreen({ x: 32, y: 32 }, false, true, 1));
+    requestAnimationFrame(() => {
+      if (this.viewNodes.length > 4) {
+        // Keep step labels readable on entry. Fit view remains available for the entire graph.
+        this.canvas?.resetScaleAndCenterGroupOrNode(this.viewNodes[1].node.id, false, true);
+      } else {
+        this.canvas?.fitToScreen({ x: 32, y: 32 }, false, true, 1);
+      }
+    });
   }
 
   fitViewport(): null {

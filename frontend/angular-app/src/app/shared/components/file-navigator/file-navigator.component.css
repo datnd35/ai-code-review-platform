@@ -1,0 +1,16 @@
+:host { display: block; min-width: 0; }
+.navigator { color: var(--text-ink); font-family: var(--font-sans); }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 12px; font-size: 14px; }
+header span { color: var(--text-faint); font-size: 14px; }
+.search { padding: 0 10px 10px; }
+input:not(.mat-mdc-input-element) { box-sizing: border-box; width: 100%; border: 1px solid var(--rule); border-radius: 6px; padding: 8px; background: var(--surface-paper); color: var(--text-ink); font: 13px var(--font-sans); }
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) { display: flex; align-items: center; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link):hover { background: var(--surface-raised); }
+button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link):focus-visible, input:not(.mat-mdc-input-element):focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
+.folder { gap: 5px; padding: 8px 10px; color: var(--text-faint); font-size: 12px; }
+.folder-name, .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.file { padding: 9px 12px 9px 25px; border-left: 3px solid transparent; font-size: 14px; }
+.file.selected { border-left-color: var(--accent-fg); background: color-mix(in srgb, var(--accent) 15%, var(--surface-paper)); }
+.empty { padding: 0 12px; color: var(--text-faint); font-size: 14px; }
+.search mat-form-field { width: 100%; }
+.search input:not(.mat-mdc-input-element)[matInput] { border: 0; padding: 0; background: transparent; }

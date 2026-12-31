@@ -1,8 +1,9 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
     selector: 'app-pipeline-toolbar',
-    standalone: true,
+    standalone: true, imports: [MaterialUiModule],
     templateUrl: './pipeline-toolbar.component.html',
     styleUrl: './pipeline-toolbar.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -44,19 +44,19 @@
                     <p class="provider-model">Gate: {{ provider.smallModel ?? '—' }}</p>
 
                     <div class="provider-actions">
-                        <button type="button" class="btn" (click)="openProviderModal(provider)">Edit</button>
+                        <button mat-button type="button" class="btn" (click)="openProviderModal(provider)">Edit</button>
                         @if (provider.disabled) {
-                        <button type="button" class="btn" (click)="enableProvider(provider)"
+                        <button mat-button type="button" class="btn" (click)="enableProvider(provider)"
                             [disabled]="providerActionPending(provider)">
                             Enable
                         </button>
                         } @else {
-                        <button type="button" class="btn danger" (click)="disableProvider(provider)"
+                        <button mat-button type="button" class="btn danger" (click)="disableProvider(provider)"
                             [disabled]="providerActionPending(provider)">
                             Disable
                         </button>
                         }
-                        <button type="button" class="btn primary" (click)="setProviderActive(provider)"
+                        <button mat-flat-button type="button" class="btn primary" (click)="setProviderActive(provider)"
                             [disabled]="provider.current || provider.disabled || providerActionPending(provider)">
                             {{ provider.current ? 'Active' : 'Set active' }}
                         </button>
@@ -86,19 +86,19 @@
                     <p class="provider-model">Gate: {{ provider.smallModel ?? '—' }}</p>
 
                     <div class="provider-actions">
-                        <button type="button" class="btn" (click)="openProviderModal(provider)">Edit</button>
+                        <button mat-button type="button" class="btn" (click)="openProviderModal(provider)">Edit</button>
                         @if (provider.disabled) {
-                        <button type="button" class="btn" (click)="enableProvider(provider)"
+                        <button mat-button type="button" class="btn" (click)="enableProvider(provider)"
                             [disabled]="providerActionPending(provider)">
                             Enable
                         </button>
                         } @else {
-                        <button type="button" class="btn danger" (click)="disableProvider(provider)"
+                        <button mat-button type="button" class="btn danger" (click)="disableProvider(provider)"
                             [disabled]="providerActionPending(provider)">
                             Disable
                         </button>
                         }
-                        <button type="button" class="btn primary" (click)="setProviderActive(provider)"
+                        <button mat-flat-button type="button" class="btn primary" (click)="setProviderActive(provider)"
                             [disabled]="provider.current || provider.disabled || providerActionPending(provider)">
                             {{ provider.current ? 'Active' : 'Set active' }}
                         </button>
@@ -113,45 +113,33 @@
     @if (isModalOpen() && selectedProvider(); as activeModalProvider) {
     <div class="modal-backdrop" (click)="closeProviderModal()">
         <section class="modal" (click)="$event.stopPropagation()">
-            <button type="button" class="modal-close" aria-label="Close provider settings"
+            <button mat-button type="button" class="modal-close" aria-label="Close provider settings"
                 (click)="closeProviderModal()">
-                ×
+                <app-icon name="close" [size]="16" />
             </button>
             <p class="kicker">PROVIDER SETTINGS</p>
             <h2>{{ activeModalProvider.label }}</h2>
 
-            <label>
-                API key
-                <input type="password" [(ngModel)]="formState.key" [ngModelOptions]="{standalone: true}"
-                    placeholder="Paste provider API key" />
-            </label>
+            <mat-form-field appearance="outline"><mat-label>API key</mat-label><input matInput type="password" [(ngModel)]="formState.key" [ngModelOptions]="{standalone: true}"
+                    placeholder="Paste provider API key" /></mat-form-field>
 
-            <label>
-                Base URL
-                <input type="text" [(ngModel)]="formState.baseUrl" [ngModelOptions]="{standalone: true}"
-                    placeholder="Optional base URL" />
-            </label>
+            <mat-form-field appearance="outline"><mat-label>Base URL</mat-label><input matInput type="text" [(ngModel)]="formState.baseUrl" [ngModelOptions]="{standalone: true}"
+                    placeholder="Optional base URL" /></mat-form-field>
 
-            <label>
-                Main model
-                <select [(ngModel)]="formState.model" [ngModelOptions]="{standalone: true}">
+            <mat-form-field appearance="outline"><mat-label>Main model</mat-label><select matNativeControl [(ngModel)]="formState.model" [ngModelOptions]="{standalone: true}">
                     @for (item of catalog(); track item.id) {
                     <option [value]="item.id">{{ item.label }} ({{ item.id }})</option>
                     }
-                </select>
-            </label>
+                </select></mat-form-field>
 
-            <label>
-                Gate model
-                <select [(ngModel)]="formState.smallModel" [ngModelOptions]="{standalone: true}">
+            <mat-form-field appearance="outline"><mat-label>Gate model</mat-label><select matNativeControl [(ngModel)]="formState.smallModel" [ngModelOptions]="{standalone: true}">
                     @for (item of catalog(); track item.id) {
                     <option [value]="item.id">{{ item.label }} ({{ item.id }})</option>
                     }
-                </select>
-            </label>
+                </select></mat-form-field>
 
             <div class="modal-actions">
-                <button type="button" class="btn primary" (click)="saveProvider()">Save</button>
+                <button mat-flat-button type="button" class="btn primary" (click)="saveProvider()">Save</button>
             </div>
         </section>
     </div>

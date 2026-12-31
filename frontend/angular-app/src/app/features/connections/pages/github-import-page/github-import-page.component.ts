@@ -1,3 +1,5 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
@@ -53,7 +55,7 @@ interface GithubImportOptionsSaveResponse {
 @Component({
     selector: 'app-github-import-page',
     standalone: true,
-    imports: [LoadingComponent],
+    imports: [IconComponent, MaterialUiModule, LoadingComponent],
     templateUrl: './github-import-page.component.html',
     styleUrl: './github-import-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

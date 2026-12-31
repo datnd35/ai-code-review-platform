@@ -1,27 +1,28 @@
 <section class="pull-requests-page inbox-page">
     <header class="review-page-heading">
         <div><h1>Code Review</h1><p>Review and manage pull requests.</p></div>
-        <button type="button" class="sync-button" (click)="syncData()" [disabled]="syncing()" aria-live="polite">
-            <span class="sync-icon" [class.spinning]="syncing()" aria-hidden="true">↻</span>
+        <button mat-flat-button type="button" class="sync-button" (click)="syncData()" [disabled]="syncing()" aria-live="polite">
+            @if (syncing()) { <app-loading size="sm" [centered]="false" [iconOnly]="true" [decorative]="true" /> }
+            @else { <span class="sync-icon" aria-hidden="true"><app-icon name="refresh" [size]="16" /></span> }
             {{ syncing() ? 'Syncing…' : 'Sync pull requests' }}
         </button>
     </header>
 
     <section class="filter-row" aria-label="Filter pull requests">
         <label class="search-box">
-            <span aria-hidden="true">⌕</span>
+            <span aria-hidden="true"><app-icon name="search" [size]="16" /></span>
             <input [ngModel]="query()" (ngModelChange)="query.set($event)" aria-label="Search pull requests" placeholder="Search pull requests…" />
         </label>
-        <button type="button" class="filter-trigger" [class.active]="filterMenuOpen()"
+        <button mat-button type="button" class="filter-trigger" [class.active]="filterMenuOpen()"
             [attr.aria-expanded]="filterMenuOpen()" (click)="toggleFilterMenu()">
-            <span aria-hidden="true">☷</span> Filters
+            <span aria-hidden="true"><app-icon name="filter" [size]="16" /></span> Filters
         </button>
         <div class="state-switch" role="tablist" aria-label="Pull request state">
-            <button type="button" role="tab" [attr.aria-selected]="statusFilter() === 'OPEN'"
+            <button mat-button type="button" role="tab" [attr.aria-selected]="statusFilter() === 'OPEN'"
                 [class.active]="statusFilter() === 'OPEN'" (click)="statusFilter.set('OPEN')">
-                <span aria-hidden="true">⑂</span> Open <small>{{ queueCounts().open }}</small>
+                <span aria-hidden="true"><app-icon name="git-pull-request" [size]="16" /></span> Open <small>{{ queueCounts().open }}</small>
             </button>
-            <button type="button" role="tab" [attr.aria-selected]="statusFilter() === 'CLOSED'"
+            <button mat-button type="button" role="tab" [attr.aria-selected]="statusFilter() === 'CLOSED'"
                 [class.active]="statusFilter() === 'CLOSED'" (click)="statusFilter.set('CLOSED')">
                 <span aria-hidden="true">⤴</span> Closed <small>{{ pullRequests().length - queueCounts().open }}</small>
             </button>
@@ -30,51 +31,43 @@
 
     @if (filterMenuOpen()) {
     <section class="filter-popover" aria-label="More pull request filters">
-        <label>Repository
-            <select [ngModel]="repositoryFilter()" (ngModelChange)="repositoryFilter.set($event)">
+        <mat-form-field appearance="outline"><mat-label>Repository</mat-label><select matNativeControl [ngModel]="repositoryFilter()" (ngModelChange)="repositoryFilter.set($event)">
                 <option value="ALL">All repositories</option>
                 @for (repository of repositories(); track repository) { <option [value]="repository">{{ repository }}</option> }
-            </select>
-        </label>
-        <label>Author
-            <select [ngModel]="authorFilter()" (ngModelChange)="authorFilter.set($event)">
+            </select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Author</mat-label><select matNativeControl [ngModel]="authorFilter()" (ngModelChange)="authorFilter.set($event)">
                 <option value="ALL">All authors</option>
                 @for (author of authors(); track author) { <option [value]="author">{{ author }}</option> }
-            </select>
-        </label>
-        <label>Review status
-            <select [ngModel]="queueFilter()" (ngModelChange)="queueFilter.set($event)">
+            </select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Review status</mat-label><select matNativeControl [ngModel]="queueFilter()" (ngModelChange)="queueFilter.set($event)">
                 <option value="ALL">Any review status</option>
                 <option value="NEEDS_REVIEW">Not reviewed</option>
                 <option value="IN_PROGRESS">In progress</option>
                 <option value="REVIEWED">Review finished</option>
-            </select>
-        </label>
-        <label>Sort by
-            <select [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
+            </select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Sort by</mat-label><select matNativeControl [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
                 <option value="NEWEST">Recently updated</option>
                 <option value="OLDEST">Least recently updated</option>
                 <option value="MOST_FAILED">Most review failures</option>
                 <option value="MOST_FINDINGS">Most findings</option>
-            </select>
-        </label>
+            </select></mat-form-field>
     </section>
     }
 
     <section class="suggested-row" aria-label="Suggested filters">
         <span class="suggested-label">Quick filters</span>
-        <button type="button" class="suggestion" [class.selected]="queueFilter() === 'NEEDS_REVIEW'"
+        <button mat-button type="button" class="suggestion" [class.selected]="queueFilter() === 'NEEDS_REVIEW'"
             (click)="selectQueue(queueFilter() === 'NEEDS_REVIEW' ? 'ALL' : 'NEEDS_REVIEW')">
             <span class="suggestion-key">review is</span> not reviewed
             <small>{{ queueCounts().needsReview }}</small>
         </button>
         @if (repositories().length > 0) {
-        <button type="button" class="suggestion" [class.selected]="repositoryFilter() === repositories()[0]"
+        <button mat-button type="button" class="suggestion" [class.selected]="repositoryFilter() === repositories()[0]"
             (click)="repositoryFilter.set(repositoryFilter() === repositories()[0] ? 'ALL' : repositories()[0])">
             <span class="suggestion-key">repo is</span> {{ repositories()[0] }}
         </button>
         }
-        <button type="button" class="suggestion" [class.selected]="statusFilter() === 'CLOSED'" (click)="statusFilter.set('CLOSED')">
+        <button mat-button type="button" class="suggestion" [class.selected]="statusFilter() === 'CLOSED'" (click)="statusFilter.set('CLOSED')">
             <span class="suggestion-key">state is</span> closed
         </button>
     </section>
@@ -82,9 +75,9 @@
     @if (activeFilterChips().length > 0) {
     <section class="active-filters" aria-label="Active filters">
         @for (chip of activeFilterChips(); track chip.key) {
-        <button type="button" class="active-chip" (click)="clearChip(chip.key)">{{ chip.label }} <span aria-hidden="true">×</span></button>
+        <button mat-button type="button" class="active-chip" (click)="clearChip(chip.key)">{{ chip.label }} <span aria-hidden="true"><app-icon name="close" [size]="16" /></span></button>
         }
-        <button type="button" class="clear-filters" (click)="clearAllFilters()">Clear filters</button>
+        <button mat-button type="button" class="clear-filters" (click)="clearAllFilters()">Clear filters</button>
     </section>
     }
 
@@ -95,7 +88,7 @@
     }
 
     <section class="list-meta">
-        <p>{{ summaryText() }} @if (selectedCount()) { <span class="meta-divider">·</span> <strong>{{ selectedCount() }} selected</strong> <button type="button" class="clear-filters" (click)="clearSelection()">Clear selection</button> }</p>
+        <p>{{ summaryText() }} @if (selectedCount()) { <span class="meta-divider">·</span> <strong>{{ selectedCount() }} selected</strong> <button mat-button type="button" class="clear-filters" (click)="clearSelection()">Clear selection</button> }</p>
         @if (lastSyncedAt(); as synced) { <p class="sync-state"><i></i> Last sync {{ lastUpdatedLabel() }}</p> }
     </section>
 
@@ -106,14 +99,14 @@
     } @else if (filteredPullRequests().length === 0) {
     <section class="empty-state"><h2>No {{ statusFilter() === 'CLOSED' ? 'closed' : 'open' }} pull requests</h2>
         <p>Try another filter or clear your search to see more pull requests.</p>
-        @if (activeFilterChips().length || query()) { <button type="button" class="clear-filters" (click)="clearAllFilters()">Clear filters</button> }
+        @if (activeFilterChips().length || query()) { <button mat-button type="button" class="clear-filters" (click)="clearAllFilters()">Clear filters</button> }
     </section>
     } @else {
     <section class="table-shell inbox-list">
         <table>
             <thead>
                 <tr>
-                    <th class="select-column"><input type="checkbox" [checked]="allVisibleSelected()" (change)="toggleAllVisible()" aria-label="Select all visible pull requests" /></th>
+                    <th class="select-column"><mat-checkbox [checked]="allVisibleSelected()" (change)="toggleAllVisible()" aria-label="Select all visible pull requests"></mat-checkbox></th>
                     <th class="col-pr">Pull request</th>
                     <th class="col-review">AI review</th>
                     <th class="col-action">Actions</th>
@@ -122,13 +115,13 @@
             <tbody>
                 @for (pr of filteredPullRequests(); track pr.id) {
                 <tr class="inbox-row" [class.row-selected]="selectedIds().includes(pr.id)">
-                    <td class="select-column"><input type="checkbox" [checked]="selectedIds().includes(pr.id)"
-                        (change)="toggleSelected(pr.id)" [attr.aria-label]="'Select pull request ' + pr.number + ': ' + pr.title" /></td>
+                    <td class="select-column"><mat-checkbox [checked]="selectedIds().includes(pr.id)"
+                        (change)="toggleSelected(pr.id)" [aria-label]="'Select pull request ' + pr.number + ': ' + pr.title"></mat-checkbox></td>
                     <td class="pr-column">
                         <div class="pr-cell">
                             <button type="button" class="expand" (click)="toggleExpanded(pr.id)"
                                 [attr.aria-label]="isExpanded(pr.id) ? 'Collapse pull request details' : 'Expand pull request details'"
-                                [attr.aria-expanded]="isExpanded(pr.id)">{{ isExpanded(pr.id) ? '⌄' : '›' }}</button>
+                                [attr.aria-expanded]="isExpanded(pr.id)"><app-icon [name]="isExpanded(pr.id) ? 'chevron-down' : 'chevron-right'" [size]="16" /></button>
                             <div class="pr-summary">
                                 <button type="button" class="title-link" (click)="pr.latestReviewId ? openReview(pr) : toggleExpanded(pr.id)">{{ pr.title }}</button>
                                 <p class="pr-meta"><span class="pr-number">#{{ pr.number }}</span><span class="meta-dot">·</span>
@@ -154,18 +147,18 @@
                     </td>
                     <td class="action-cell"><div class="row-actions">
                         @if (pr.latestReviewId) {
-                        <button type="button" class="button-secondary" (click)="openReview(pr)">Open review <span aria-hidden="true">↗</span></button>
+                        <button mat-button type="button" class="button-secondary" (click)="openReview(pr)">Open review <span aria-hidden="true"><app-icon name="arrow-up-right" [size]="16" /></span></button>
                         } @else {
-                        <button type="button" class="button-secondary" (click)="runAiReview(pr)" [disabled]="!canRunAiReview(pr)">{{ isReviewCreating(pr.id) ? 'Starting…' : 'Review' }}</button>
+                        <button mat-button type="button" class="button-secondary" (click)="runAiReview(pr)" [disabled]="!canRunAiReview(pr)">{{ isReviewCreating(pr.id) ? 'Starting…' : 'Review' }}</button>
                         }
-                        @if (pr.pullRequestUrl) { <a class="github-link" [href]="pr.pullRequestUrl" target="_blank" rel="noopener noreferrer">GitHub ↗</a> }
+                        @if (pr.pullRequestUrl) { <a class="github-link" [href]="pr.pullRequestUrl" target="_blank" rel="noopener noreferrer">GitHub <app-icon name="arrow-up-right" [size]="16" /></a> }
                     </div></td>
                 </tr>
                 @if (isExpanded(pr.id)) {
                 <tr class="detail-row"><td></td><td colspan="3"><div class="detail-box">
                     <p><strong>Repository</strong>{{ pr.repository }}</p><p><strong>Head commit</strong>{{ pr.headSha }}</p>
                     <p><strong>Updated</strong>{{ pr.updatedAt | date:'medium' }}</p><p><strong>AI review</strong>{{ getReviewStatusLabel(pr) }}</p>
-                    @if (pr.pullRequestUrl) { <a class="button-secondary" [href]="pr.pullRequestUrl" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a> }
+                    @if (pr.pullRequestUrl) { <a class="button-secondary" [href]="pr.pullRequestUrl" target="_blank" rel="noopener noreferrer">Open on GitHub <app-icon name="arrow-up-right" [size]="16" /></a> }
                 </div></td></tr>
                 }
                 }

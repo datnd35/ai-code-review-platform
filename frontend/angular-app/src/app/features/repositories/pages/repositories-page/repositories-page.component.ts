@@ -1,3 +1,4 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -24,7 +25,7 @@ import { RepositoryTableComponent } from '../../components/repository-table/repo
 @Component({
     selector: 'app-repositories-page',
     standalone: true,
-    imports: [
+    imports: [MaterialUiModule,
         RepositoryStatsComponent,
         RepositoryToolbarComponent,
         RepositoryTableComponent,

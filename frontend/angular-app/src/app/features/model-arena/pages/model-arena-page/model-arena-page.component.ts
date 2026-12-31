@@ -1,3 +1,4 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -16,7 +17,7 @@ interface ArenaEntry {
 @Component({
     selector: 'app-model-arena-page',
     standalone: true,
-    imports: [FormsModule],
+    imports: [MaterialUiModule, FormsModule],
     templateUrl: './model-arena-page.component.html',
     styleUrl: './model-arena-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

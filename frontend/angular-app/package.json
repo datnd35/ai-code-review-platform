@@ -5,14 +5,21 @@
   "scripts": {
     "start": "ng serve --host 0.0.0.0 --port 4200",
     "build": "ng build",
-    "test": "ng test --watch=false"
+    "test": "ng test --watch=false",
+    "theme:build": "sass --load-path=node_modules src/material-theme.scss src/material-theme.css --no-source-map --quiet-deps",
+    "prestart": "npm run icons:build && npm run theme:build",
+    "prebuild": "npm run icons:build && npm run theme:build",
+    "pretest": "npm run icons:build && npm run theme:build",
+    "icons:build": "node scripts/generate-icons.cjs"
   },
   "dependencies": {
     "@angular/animations": "^18.2.0",
+    "@angular/cdk": "^18.2.14",
     "@angular/common": "^18.2.0",
     "@angular/compiler": "^18.2.0",
     "@angular/core": "^18.2.0",
     "@angular/forms": "^18.2.0",
+    "@angular/material": "^18.2.14",
     "@angular/platform-browser": "^18.2.0",
     "@angular/platform-browser-dynamic": "^18.2.0",
     "@angular/router": "^18.2.0",
@@ -26,6 +33,7 @@
     "@angular-devkit/build-angular": "^18.2.0",
     "@angular/cli": "^18.2.0",
     "@angular/compiler-cli": "^18.2.0",
+    "lucide-static": "^1.97.0",
     "typescript": "^5.5.4"
   }
 }

@@ -1,3 +1,6 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PullRequestDataService } from '../../../pull-requests/services/pull-request-data.service';
@@ -9,7 +12,7 @@ type Metric = 'reviews' | 'findings' | 'duration';
 @Component({
   selector: 'app-overview-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [IconComponent, LoadingComponent, MaterialUiModule, RouterLink],
   templateUrl: './overview-page.component.html',
   styleUrl: './overview-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

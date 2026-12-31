@@ -1,3 +1,4 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 
@@ -7,7 +8,7 @@ import { RepositoryCardComponent } from '../repository-card/repository-card.comp
 @Component({
     selector: 'app-repository-table',
     standalone: true,
-    imports: [DatePipe, RepositoryCardComponent],
+    imports: [MaterialUiModule, DatePipe, RepositoryCardComponent],
     templateUrl: './repository-table.component.html',
     styleUrl: './repository-table.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

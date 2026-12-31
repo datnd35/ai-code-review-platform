@@ -1,3 +1,5 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
  type MemoryKind = 'Semantic' | 'Episodic' | 'Procedural' | 'Architecture';
@@ -5,7 +7,7 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 
 @Component({
   selector: 'app-knowledge-memory-page',
-  standalone: true,
+  standalone: true, imports: [IconComponent, MaterialUiModule],
   templateUrl: './knowledge-memory-page.component.html',
   styleUrl: './knowledge-memory-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

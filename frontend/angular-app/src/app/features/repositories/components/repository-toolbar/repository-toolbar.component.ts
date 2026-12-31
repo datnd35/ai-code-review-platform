@@ -1,3 +1,4 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -8,7 +9,7 @@ export type SortOption = 'RECENTLY_ADDED' | 'RECENTLY_UPDATED' | 'NAME_ASC';
 @Component({
     selector: 'app-repository-toolbar',
     standalone: true,
-    imports: [FormsModule],
+    imports: [MaterialUiModule, FormsModule],
     templateUrl: './repository-toolbar.component.html',
     styleUrl: './repository-toolbar.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

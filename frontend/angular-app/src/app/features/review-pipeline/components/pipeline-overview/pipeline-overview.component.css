@@ -13,7 +13,7 @@ article {
 
 .label {
   margin: 0;
-  font-size: 0.66rem;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-faint);
@@ -23,7 +23,7 @@ article {
 .value {
   margin: 0.24rem 0 0;
   color: var(--text-ink);
-  font-size: 0.82rem;
+  font-size: 14px;
 }
 
 .mono {
@@ -46,7 +46,7 @@ article {
 .error {
   margin: 0.5rem 0 0;
   color: var(--bad);
-  font-size: 0.78rem;
+  font-size: 14px;
 }
 
 .history {
@@ -55,7 +55,7 @@ article {
 
 h4 {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 14px;
   font-family: var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -65,7 +65,7 @@ h4 {
 .empty {
   margin: 0.46rem 0 0;
   color: var(--text-faint);
-  font-size: 0.75rem;
+  font-size: 14px;
 }
 
 ul {
@@ -84,7 +84,7 @@ li {
   grid-template-columns: minmax(0, 1.8fr) auto auto auto;
   gap: 0.4rem;
   align-items: center;
-  font-size: 0.74rem;
+  font-size: 14px;
   color: var(--text-muted);
   background: color-mix(in srgb, var(--surface-raised) 48%, var(--surface-paper));
 }

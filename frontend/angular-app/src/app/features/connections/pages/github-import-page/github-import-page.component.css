@@ -13,15 +13,15 @@
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  font-size: 0.68rem;
+  font-size: 12px;
   color: var(--text-faint);
   font-family: var(--font-mono);
 }
 
 .page-header h1 {
   margin: 0.35rem 0;
-  font-family: var(--font-serif);
-  font-size: 1.7rem;
+  font-family: var(--font-sans);
+  font-size: 28px;
 }
 
 .page-header p {
@@ -75,7 +75,7 @@
   background: var(--surface-paper);
   color: var(--text-muted);
   padding: 0.4rem 0.7rem;
-  font-size: 0.83rem;
+  font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-family: var(--font-mono);
@@ -84,7 +84,7 @@
 
 .tab-button.active {
   color: var(--text-ink);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--rule-hard));
+  border-color: color-mix(in srgb, var(--accent-fg) 45%, var(--rule-hard));
   background: color-mix(in srgb, var(--surface-paper) 72%, var(--surface-raised));
 }
 
@@ -104,7 +104,7 @@
 
 .step-panel h3 {
   margin: 0;
-  font-size: 1.12rem;
+  font-size: 18px;
 }
 
 .form-grid {
@@ -120,7 +120,7 @@
 label {
   display: block;
   color: var(--text-muted);
-  font-size: 0.87rem;
+  font-size: 14px;
 }
 
 .field-label {
@@ -134,14 +134,14 @@ label {
   color: var(--bad);
 }
 
-label input,
-label select,
+label input:not(.mat-mdc-input-element),
+label select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control),
 label small {
   display: block;
 }
 
-label input,
-label select {
+label input:not(.mat-mdc-input-element),
+label select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control) {
   width: 100%;
 }
 
@@ -149,8 +149,8 @@ label small {
   margin-top: 0.35rem;
 }
 
-input,
-select {
+input:not(.mat-mdc-input-element),
+select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control) {
   height: 40px;
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
@@ -159,14 +159,14 @@ select {
   padding: 0 0.7rem;
 }
 
-input.input-invalid,
-select.input-invalid {
+input:not(.mat-mdc-input-element).input-invalid,
+select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control).input-invalid {
   border-color: var(--bad);
 }
 
 small {
   color: var(--text-faint);
-  font-size: 0.76rem;
+  font-size: 14px;
 }
 
 small.error {
@@ -191,7 +191,7 @@ small.error {
 .toggle-title {
   margin: 0;
   color: var(--text-ink);
-  font-size: 0.95rem;
+  font-size: 16px;
 }
 
 .switch {
@@ -240,7 +240,7 @@ small.error {
 .mapping-head p {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 14px;
   text-transform: uppercase;
   color: var(--text-faint);
 }
@@ -280,7 +280,7 @@ small.error {
   gap: 0.55rem;
 }
 
-.wizard-footer button {
+.wizard-footer button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) {
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   height: 40px;
@@ -299,7 +299,7 @@ small.error {
   color: var(--text-ink);
 }
 
-.wizard-footer button[disabled] {
+.wizard-footer button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link)[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -325,18 +325,18 @@ small.error {
 .back-button:hover, .ghost:hover { background: var(--surface-raised); border-color: var(--rule-hard); }
 .wizard-card { padding: 1.25rem; gap: 1.25rem; box-shadow: 0 4px 18px color-mix(in srgb, var(--text-ink) 4%, transparent); }
 .wizard-tabs { gap: .6rem; padding-bottom: 1rem; }
-.tab-button { min-height: 42px; padding: .55rem .9rem; border-radius: 8px; font-size: .76rem; font-weight: 600; }
+.tab-button { min-height: 42px; padding: .55rem .9rem; border-radius: 8px; font-size: 14px; font-weight: 600; }
 .tab-button.active { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); }
 .step-panel { padding: 1.35rem; gap: 1.15rem; background: color-mix(in srgb, var(--surface-paper) 92%, var(--surface-raised)); }
-.step-panel h3 { font-size: 1.22rem; letter-spacing: -.015em; }
+.step-panel h3 { font-size: 18px; letter-spacing: -.015em; }
 .form-grid { gap: 1.15rem; }
-label { font-size: .9rem; }
+label { font-size: 14px; }
 .field-label { font-weight: 600; color: var(--text-ink); margin-bottom: .55rem; }
-label input, label select { height: 46px; border-radius: 8px; padding: 0 .85rem; transition: border-color 140ms ease, box-shadow 140ms ease; }
-input:focus, select:focus { outline: none; border-color: color-mix(in srgb, var(--accent) 75%, var(--rule-hard)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+label input:not(.mat-mdc-input-element), label select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control) { height: 46px; border-radius: 8px; padding: 0 .85rem; transition: border-color 140ms ease, box-shadow 140ms ease; }
+input:not(.mat-mdc-input-element):focus, select:not(.mat-mdc-input-element):not(.mat-mdc-select-native-control):focus { outline: none; border-color: color-mix(in srgb, var(--accent-fg) 75%, var(--rule-hard)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 label small { line-height: 1.5; }
 .wizard-footer { display: flex; justify-content: flex-end; gap: .65rem; padding-top: .2rem; }
-.wizard-footer button { min-width: 100px; min-height: 44px; border-radius: 8px; font-weight: 650; }
+.wizard-footer button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) { min-width: 100px; min-height: 44px; border-radius: 8px; font-weight: 650; }
 .primary { box-shadow: 0 2px 5px color-mix(in srgb, var(--text-ink) 8%, transparent); }
 .primary:hover:not(:disabled) { filter: brightness(.97); transform: translateY(-1px); }
 .state-banner { border-radius: 10px; }
@@ -348,5 +348,5 @@ label small { line-height: 1.5; }
   .form-grid.double { grid-template-columns: 1fr; }
   .mapping-head, .mapping-row { grid-template-columns: minmax(0, 1fr); }
   .wizard-footer { justify-content: stretch; }
-  .wizard-footer button { flex: 1; }
+  .wizard-footer button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) { flex: 1; }
 }

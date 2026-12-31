@@ -1,3 +1,5 @@
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -6,7 +8,7 @@ import { NodeCategory, NodeTemplate } from '../../models/pipeline.models';
 @Component({
     selector: 'app-node-library',
     standalone: true,
-    imports: [FormsModule],
+    imports: [IconComponent, MaterialUiModule, FormsModule],
     templateUrl: './node-library.component.html',
     styleUrl: './node-library.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

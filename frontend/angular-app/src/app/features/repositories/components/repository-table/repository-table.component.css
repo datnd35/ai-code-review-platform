@@ -20,7 +20,7 @@ td {
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: top;
   text-align: left;
-  font-size: 0.875rem;
+  font-size: 14px;
 }
 
 th,
@@ -93,7 +93,7 @@ th {
 }
 
 .badge {
-  font-size: 0.75rem;
+  font-size: 14px;
   border-radius: 999px;
   padding: 0.18rem 0.55rem;
   background: color-mix(in srgb, var(--accent) 24%, var(--surface-bg));
@@ -108,7 +108,7 @@ th {
 
 .status {
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: 14px;
 }
 
 .status.active {
@@ -126,7 +126,7 @@ th {
   min-width: 170px;
 }
 
-.actions button {
+.actions button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) {
   border: none;
   border-radius: var(--radius-md);
   background: var(--surface-raised);
@@ -153,7 +153,7 @@ th {
   color: var(--text-faint);
 }
 
-.pagination button {
+.pagination button:not(.mat-mdc-button-base):not(.mat-mdc-tab-link) {
   border: none;
   border-radius: var(--radius-md);
   background: var(--surface-raised);

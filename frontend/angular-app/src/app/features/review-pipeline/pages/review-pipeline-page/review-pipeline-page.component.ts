@@ -1,3 +1,4 @@
+import { MaterialUiModule } from '../../../../shared/material-ui.module';
 import { ChangeDetectionStrategy, Component, ViewChild, computed, signal } from '@angular/core';
 
 import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
@@ -12,7 +13,7 @@ import { PipelineToolbarComponent } from '../../components/pipeline-toolbar/pipe
 @Component({
     selector: 'app-review-pipeline-page',
     standalone: true,
-    imports: [
+    imports: [MaterialUiModule,
         PipelineToolbarComponent,
         PipelineCanvasComponent,
         NodeLibraryComponent,

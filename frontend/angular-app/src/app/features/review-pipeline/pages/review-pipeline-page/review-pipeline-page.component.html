@@ -1,11 +1,11 @@
 <section class="review-pipeline-page" tabindex="0" (keydown)="onKeydown($event)">
     <header class="page-header">
         <div class="title-block">
-            <p class="kicker">AI ENGINE / WORKFLOW ORCHESTRATION</p>
+            <p class="kicker">TREX / FLOW ORCHESTRATION</p>
             <div class="title-row">
-                <h1>Review Pipeline</h1><span class="version-tag">WORKFLOW · V1</span>
+                <h1>TREX Flows</h1><span class="version-tag">WORKFLOW · V1</span>
             </div>
-            <p class="summary">Define the stages, tools and AI review steps that run against every pull request.</p>
+            <p class="summary">Build and inspect the stages, tools and AI review steps that run against each pull request.</p>
         </div>
         <div class="header-actions">
             <span class="status-pill" [class.running]="pipelineService.pipelineStatus() === 'running'"

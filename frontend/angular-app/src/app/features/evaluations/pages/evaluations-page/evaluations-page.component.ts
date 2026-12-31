@@ -12,5 +12,6 @@ export class EvaluationsPageComponent {
  {id:'eval_7a19f0',name:'Review Accuracy Benchmark',target:'acme/checkout · PR #96',status:'Passed',score:89,tests:30,passed:27,duration:'2m 16s',date:'1 hour ago'},
  {id:'eval_6d12e8',name:'Prompt Baseline · v2.0',target:'acme/platform-api · branch main',status:'Passed',score:95,tests:20,passed:19,duration:'1m 08s',date:'Yesterday'}
  ];
+ readonly securityRuns=computed(()=>this.runs.filter(run=>/security/i.test(run.name)));
  readonly visible=computed(()=>this.runs.filter(r=>(this.filter()==='All statuses'||r.status===this.filter())&&(r.name+' '+r.target+' '+r.id).toLowerCase().includes(this.search().toLowerCase())));
 }

@@ -1,76 +1,58 @@
-<section class="workspace-panel">
+<section class="workspace-panel analytics-page">
     <header>
-        <p class="kicker">SYSTEM / OVERVIEW</p>
-        <h1>Overview</h1>
-        <p class="summary">Global AI code review activity, execution health, and engineering signals.</p>
+        <p class="kicker">WORKSPACE / ANALYTICS</p>
+        <h1>Analytics</h1>
+        <p class="summary">Track pull request reviews, findings and repository activity across your workspace.</p>
     </header>
 
     @if (loading()) {
-    <section class="loading-box">
-        <app-loading message="Loading dashboard data..." [centered]="true"></app-loading>
-    </section>
+    <section class="loading-box"><app-loading message="Loading analytics…" [centered]="true"></app-loading></section>
     } @else {
-    <section class="summary-grid">
-        <article>
-            <p class="card-label">Repositories</p>
-            <p class="card-value">{{ repositoryStats().totalRepositories }}</p>
-            <p class="card-sub">Active: {{ repositoryStats().activeRepositories }}</p>
-        </article>
-        <article>
-            <p class="card-label">Pull Requests</p>
-            <p class="card-value">{{ pullRequestSummary().total }}</p>
-            <p class="card-sub">Open: {{ pullRequestSummary().open }}</p>
-        </article>
-        <article>
-            <p class="card-label">Review Findings</p>
-            <p class="card-value">{{ pullRequestSummary().failed + pullRequestSummary().warnings }}</p>
-            <p class="card-sub">Critical-like issues to inspect</p>
-        </article>
-        <article>
-            <p class="card-label">Executed Checks</p>
-            <p class="card-value">{{ pullRequestSummary().passed + pullRequestSummary().failed +
-                pullRequestSummary().warnings + pullRequestSummary().skipped }}</p>
-            <p class="card-sub">Across latest PR runs</p>
-        </article>
+    <nav class="analytics-tabs" role="tablist" aria-label="Analytics sections">
+        <button type="button" role="tab" [attr.aria-selected]="analyticsTab() === 'PR Reviews'"
+            [class.active]="analyticsTab() === 'PR Reviews'" (click)="analyticsTab.set('PR Reviews')">PR Reviews</button>
+        <button type="button" role="tab" [attr.aria-selected]="analyticsTab() === 'Bugs Caught'"
+            [class.active]="analyticsTab() === 'Bugs Caught'" (click)="analyticsTab.set('Bugs Caught')">Bugs Caught</button>
+        <button type="button" role="tab" [attr.aria-selected]="analyticsTab() === 'Usage'"
+            [class.active]="analyticsTab() === 'Usage'" (click)="analyticsTab.set('Usage')">Usage</button>
+    </nav>
+
+    @if (analyticsTab() === 'PR Reviews') {
+    <section class="summary-grid" aria-label="Pull request review overview">
+        <article><p class="card-label">Pull requests</p><p class="card-value">{{ pullRequestSummary().total }}</p><p class="card-sub">{{ pullRequestSummary().open }} open</p></article>
+        <article><p class="card-label">Reviews</p><p class="card-value">{{ reviewedPullRequests() }}</p><p class="card-sub">With a recorded AI review</p></article>
+        <article><p class="card-label">Findings</p><p class="card-value">{{ pullRequestSummary().failed + pullRequestSummary().warnings }}</p><p class="card-sub">Failed checks and warnings</p></article>
+        <article><p class="card-label">Repositories</p><p class="card-value">{{ repositoryStats().totalRepositories }}</p><p class="card-sub">{{ repositoryStats().activeRepositories }} active</p></article>
     </section>
 
     <div class="grid">
-        <article>
-            <h2>Top Repositories by PR Activity</h2>
-            @if (topRepositories().length === 0) {
-            <p>No repository activity yet.</p>
-            } @else {
-            <ul class="list">
-                @for (repo of topRepositories(); track repo.id) {
-                <li>
-                    <span>{{ repo.fullName }}</span>
-                    <strong>{{ repo.pullRequestCount }} PRs</strong>
-                </li>
-                }
-            </ul>
+        <article><div class="panel-heading"><div><h2>Top repositories by review count</h2><p>Repositories with the most pull request activity.</p></div></div>
+            @if (topRepositories().length === 0) { <p>No repository activity yet.</p> } @else {
+            <ul class="list">@for (repo of topRepositories(); track repo.id) {<li><span>{{ repo.fullName }}</span><strong>{{ repo.pullRequestCount }} PRs</strong></li>}</ul>
             }
-            <a routerLink="/repositories" class="link">Open repositories →</a>
+            <a routerLink="/repositories" class="link">Manage repositories →</a>
         </article>
-
-        <article>
-            <h2>Recent Alerts</h2>
-            @if (latestAlerts().length === 0) {
-            <p>No warnings or failed checks in recent runs.</p>
-            } @else {
-            <ul class="list">
-                @for (alert of latestAlerts(); track alert.id) {
-                <li>
-                    <div>
-                        <p class="item-title">#{{ alert.number }} · {{ alert.title }}</p>
-                        <p class="item-meta">{{ alert.repository }} · {{ formatDate(alert.updatedAt) }}</p>
-                    </div>
-                    <strong>{{ alert.resultFailed }}F / {{ alert.resultWarnings }}W</strong>
-                </li>
-                }
-            </ul>
+        <article><div class="panel-heading"><div><h2>Recent review findings</h2><p>Pull requests with failed checks or warnings.</p></div></div>
+            @if (latestAlerts().length === 0) { <p>No findings in recent runs.</p> } @else {
+            <ul class="list">@for (alert of latestAlerts(); track alert.id) {<li><div><p class="item-title">#{{ alert.number }} · {{ alert.title }}</p><p class="item-meta">{{ alert.repository }} · {{ formatDate(alert.updatedAt) }}</p></div><strong>{{ alert.resultFailed }} failed · {{ alert.resultWarnings }} warnings</strong></li>}</ul>
             }
-            <a routerLink="/code-reviews" class="link">Investigate in Code Reviews →</a>
+            <a routerLink="/review-history" class="link">Open review history →</a>
         </article>
     </div>
+    } @else if (analyticsTab() === 'Bugs Caught') {
+    <section class="summary-grid" aria-label="Findings summary">
+        <article><p class="card-label">Failed checks</p><p class="card-value">{{ pullRequestSummary().failed }}</p><p class="card-sub">Across synced pull requests</p></article>
+        <article><p class="card-label">Warnings</p><p class="card-value">{{ pullRequestSummary().warnings }}</p><p class="card-sub">Review findings to inspect</p></article>
+        <article><p class="card-label">Passed checks</p><p class="card-value">{{ pullRequestSummary().passed }}</p><p class="card-sub">Latest recorded reviews</p></article>
+        <article><p class="card-label">Skipped checks</p><p class="card-value">{{ pullRequestSummary().skipped }}</p><p class="card-sub">Not applicable to the change</p></article>
+    </section>
+    <article class="findings-panel"><h2>Pull requests with findings</h2>
+        @if (latestAlerts().length === 0) { <p>No findings were returned by recent reviews.</p> } @else {
+        <ul class="list">@for (alert of latestAlerts(); track alert.id) {<li><div><p class="item-title">#{{ alert.number }} · {{ alert.title }}</p><p class="item-meta">{{ alert.repository }} · {{ formatDate(alert.updatedAt) }}</p></div><strong>{{ alert.resultFailed }} failed · {{ alert.resultWarnings }} warnings</strong></li>}</ul>
+        }
+    </article>
+    } @else {
+    <section class="usage-empty"><div class="usage-icon">↗</div><h2>Usage metrics are not connected</h2><p>Token and credit usage will appear here when the billing metrics API is available.</p><a routerLink="/models" class="link">View model configuration →</a></section>
+    }
     }
 </section>

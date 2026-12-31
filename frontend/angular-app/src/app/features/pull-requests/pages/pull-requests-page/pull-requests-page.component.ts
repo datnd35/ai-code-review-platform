@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -8,7 +9,7 @@ import { PullRequestDataService } from '../../services/pull-request-data.service
 @Component({
     selector: 'app-pull-requests-page',
     standalone: true,
-    imports: [FormsModule, LoadingComponent],
+    imports: [DatePipe, FormsModule, LoadingComponent],
     templateUrl: './pull-requests-page.component.html',
     styleUrl: './pull-requests-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,6 +23,8 @@ export class PullRequestsPageComponent implements OnInit {
     readonly query = signal<string>('');
     readonly lastSyncedAt = signal<Date>(new Date());
     readonly expandedIds = signal<string[]>([]);
+    readonly selectedIds = signal<string[]>([]);
+    readonly filterMenuOpen = signal<boolean>(false);
     readonly syncInProgress = signal<boolean>(false);
     readonly runningReviewIds = signal<string[]>([]);
     readonly actionMessage = signal<{ type: 'info' | 'error' | 'success'; text: string } | null>(null);
@@ -30,14 +33,18 @@ export class PullRequestsPageComponent implements OnInit {
     readonly error = this.pullRequestDataService.error;
     readonly syncing = computed<boolean>(() => this.syncInProgress() || this.loading());
 
-    readonly statusFilter = signal<'ALL' | PullRequestItem['state']>('OPEN');
+    readonly statusFilter = signal<'ALL' | 'OPEN' | 'CLOSED'>('OPEN');
+    readonly queueFilter = signal<'ALL' | 'NEEDS_REVIEW' | 'IN_PROGRESS' | 'REVIEWED'>('ALL');
     readonly authorFilter = signal<string>('ALL');
-    readonly sortBy = signal<'NEWEST' | 'OLDEST' | 'MOST_FAILED' | 'MOST_TOTAL'>('NEWEST');
+    readonly repositoryFilter = signal<string>('ALL');
+    readonly sortBy = signal<'NEWEST' | 'OLDEST' | 'MOST_FAILED' | 'MOST_FINDINGS'>('NEWEST');
 
     readonly filteredPullRequests = computed<PullRequestItem[]>(() => {
         const query = this.query().trim().toLowerCase();
         const statusFilter = this.statusFilter();
         const authorFilter = this.authorFilter();
+        const repositoryFilter = this.repositoryFilter();
+        const queueFilter = this.queueFilter();
         const sortBy = this.sortBy();
 
         const filtered = this.pullRequests().filter((item: PullRequestItem) => {
@@ -49,10 +56,18 @@ export class PullRequestsPageComponent implements OnInit {
                 item.latestCommit.toLowerCase().includes(query) ||
                 `#${item.number}`.includes(query);
 
-            const matchStatus = statusFilter === 'ALL' || item.state === statusFilter;
+            const matchStatus = statusFilter === 'ALL'
+                || (statusFilter === 'OPEN' && item.state === 'OPEN')
+                || (statusFilter === 'CLOSED' && item.state !== 'OPEN');
             const matchAuthor = authorFilter === 'ALL' || item.author === authorFilter;
+            const matchRepository = repositoryFilter === 'ALL' || item.repository === repositoryFilter;
+            const reviewStatus = item.latestReviewStatus;
+            const matchQueue = queueFilter === 'ALL'
+                || (queueFilter === 'NEEDS_REVIEW' && item.state === 'OPEN' && !reviewStatus)
+                || (queueFilter === 'IN_PROGRESS' && (reviewStatus === 'PENDING' || reviewStatus === 'RUNNING'))
+                || (queueFilter === 'REVIEWED' && ['COMPLETED', 'PARTIAL', 'FAILED'].includes(reviewStatus ?? ''));
 
-            return matchQuery && matchStatus && matchAuthor;
+            return matchQuery && matchStatus && matchAuthor && matchRepository && matchQueue;
         });
 
         return filtered.slice().sort((a: PullRequestItem, b: PullRequestItem) => {
@@ -61,8 +76,8 @@ export class PullRequestsPageComponent implements OnInit {
                     return new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime();
                 case 'MOST_FAILED':
                     return b.resultFailed - a.resultFailed;
-                case 'MOST_TOTAL':
-                    return this.getTotalTests(b) - this.getTotalTests(a);
+                case 'MOST_FINDINGS':
+                    return b.resultWarnings - a.resultWarnings;
                 case 'NEWEST':
                 default:
                     return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
@@ -70,17 +85,41 @@ export class PullRequestsPageComponent implements OnInit {
         });
     });
 
+    readonly queueCounts = computed(() => {
+        const pullRequests = this.pullRequests();
+        return {
+            open: pullRequests.filter((item) => item.state === 'OPEN').length,
+            needsReview: pullRequests.filter((item) => item.state === 'OPEN' && !item.latestReviewStatus).length,
+            inProgress: pullRequests.filter((item) =>
+                item.latestReviewStatus === 'PENDING' || item.latestReviewStatus === 'RUNNING',
+            ).length,
+            reviewed: pullRequests.filter((item) =>
+                ['COMPLETED', 'PARTIAL', 'FAILED'].includes(item.latestReviewStatus ?? ''),
+            ).length,
+        };
+    });
+
     readonly authors = computed<string[]>(() => this.pullRequestDataService.getAuthors());
+    readonly repositories = computed<string[]>(() => [...new Set(this.pullRequests().map((item) => item.repository))].sort());
+    readonly selectedCount = computed<number>(() => this.selectedIds().length);
+    readonly allVisibleSelected = computed<boolean>(() => {
+        const visibleIds = this.filteredPullRequests().map((item) => item.id);
+        return visibleIds.length > 0 && visibleIds.every((id) => this.selectedIds().includes(id));
+    });
 
-    readonly activeFilterChips = computed<Array<{ key: 'status' | 'author'; label: string }>>(() => {
-        const chips: Array<{ key: 'status' | 'author'; label: string }> = [];
-
-        if (this.statusFilter() !== 'ALL') {
-            chips.push({ key: 'status', label: `Status: ${this.statusFilter()}` });
-        }
+    readonly activeFilterChips = computed<Array<{ key: 'author' | 'repository' | 'queue'; label: string }>>(() => {
+        const chips: Array<{ key: 'author' | 'repository' | 'queue'; label: string }> = [];
 
         if (this.authorFilter() !== 'ALL') {
             chips.push({ key: 'author', label: `Author: ${this.authorFilter()}` });
+        }
+
+        if (this.repositoryFilter() !== 'ALL') {
+            chips.push({ key: 'repository', label: `Repo: ${this.repositoryFilter()}` });
+        }
+
+        if (this.queueFilter() !== 'ALL') {
+            chips.push({ key: 'queue', label: `Queue: ${this.queueFilter().replaceAll('_', ' ')}` });
         }
 
         return chips;
@@ -96,6 +135,10 @@ export class PullRequestsPageComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         await this.syncData();
+    }
+
+    toggleFilterMenu(): void {
+        this.filterMenuOpen.set(!this.filterMenuOpen());
     }
 
     async syncData(): Promise<void> {
@@ -129,17 +172,20 @@ export class PullRequestsPageComponent implements OnInit {
     }
 
     clearAllFilters(): void {
-        this.statusFilter.set('ALL');
         this.authorFilter.set('ALL');
+        this.repositoryFilter.set('ALL');
+        this.queueFilter.set('ALL');
+        this.query.set('');
     }
 
-    clearChip(key: 'status' | 'author'): void {
-        if (key === 'status') {
-            this.statusFilter.set('ALL');
+    clearChip(key: 'author' | 'repository' | 'queue'): void {
+        if (key === 'queue') {
+            this.queueFilter.set('ALL');
             return;
         }
 
-        this.authorFilter.set('ALL');
+        if (key === 'repository') this.repositoryFilter.set('ALL');
+        else this.authorFilter.set('ALL');
     }
 
     async openReview(item: PullRequestItem): Promise<void> {
@@ -198,7 +244,14 @@ export class PullRequestsPageComponent implements OnInit {
     }
 
     getReviewStatusLabel(item: PullRequestItem): string {
-        return item.latestReviewStatus ?? 'NOT_STARTED';
+        switch (item.latestReviewStatus) {
+            case 'PENDING': return 'Queued';
+            case 'RUNNING': return 'Reviewing';
+            case 'COMPLETED': return 'Reviewed';
+            case 'PARTIAL': return 'Partially reviewed';
+            case 'FAILED': return 'Review failed';
+            default: return 'No AI review';
+        }
     }
 
     getReviewStatusClass(item: PullRequestItem): string {
@@ -210,6 +263,33 @@ export class PullRequestsPageComponent implements OnInit {
         return status.toLowerCase();
     }
 
+    canRunAiReview(item: PullRequestItem): boolean {
+        return !this.isReviewCreating(item.id)
+            && item.latestReviewStatus !== 'PENDING'
+            && item.latestReviewStatus !== 'RUNNING';
+    }
+
+    selectQueue(queue: 'ALL' | 'NEEDS_REVIEW' | 'IN_PROGRESS' | 'REVIEWED'): void {
+        this.queueFilter.set(queue);
+    }
+
+    toggleSelected(id: string): void {
+        this.selectedIds.update((ids) => ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]);
+    }
+
+    toggleAllVisible(): void {
+        const visibleIds = this.filteredPullRequests().map((item) => item.id);
+        if (this.allVisibleSelected()) {
+            this.selectedIds.update((ids) => ids.filter((id) => !visibleIds.includes(id)));
+            return;
+        }
+        this.selectedIds.update((ids) => [...new Set([...ids, ...visibleIds])]);
+    }
+
+    clearSelection(): void {
+        this.selectedIds.set([]);
+    }
+
     formatDuration(seconds: number): string {
         if (seconds < 60) {
             return `${seconds}s`;
@@ -218,10 +298,6 @@ export class PullRequestsPageComponent implements OnInit {
         const minutes = Math.floor(seconds / 60);
         const remainder = seconds % 60;
         return `${minutes}m ${remainder}s`;
-    }
-
-    getTotalTests(item: PullRequestItem): number {
-        return item.resultPassed + item.resultFailed + item.resultWarnings + item.resultSkipped;
     }
 
     private getRelativeTime(date: Date): string {

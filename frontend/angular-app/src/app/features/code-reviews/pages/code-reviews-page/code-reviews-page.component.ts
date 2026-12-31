@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import { PullRequestChangeComment, PullRequestChangeDetail, ReviewFinding } from '../../models/code-review.model';
@@ -22,7 +22,7 @@ interface DiffRow {
 @Component({
     selector: 'app-code-reviews-page',
     standalone: true,
-    imports: [FormsModule, LoadingComponent],
+    imports: [FormsModule, LoadingComponent, RouterLink],
     templateUrl: './code-reviews-page.component.html',
     styleUrl: './code-reviews-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +39,9 @@ export class CodeReviewsPageComponent implements OnInit {
     readonly detailLoading = signal<boolean>(false);
     readonly error = signal<string | null>(null);
 
-    readonly runningReview = signal<boolean>(false);
+    readonly refreshingChanges = signal<boolean>(false);
+    readonly reviewMode = signal<'TOUR' | 'DIFF'>('TOUR');
+    readonly prChatOpen = signal<boolean>(false);
 
     readonly findings = signal<ReviewFinding[]>([]);
     readonly selectedFindingId = signal<string | null>(null);
@@ -53,6 +55,34 @@ export class CodeReviewsPageComponent implements OnInit {
     readonly selectedFile = computed(() =>
         this.selectedChangeDetail()?.files.find((file) => file.filePath === this.selectedFilePath()) ?? null,
     );
+    readonly fileGroups = computed(() => {
+        const files = this.selectedChangeDetail()?.files ?? [];
+        const groups = new Map<string, typeof files>();
+        for (const file of files) {
+            const parts = file.filePath.split('/');
+            const folder = parts.length > 1 ? parts.slice(0, -1).join('/') : 'Root';
+            const groupFiles = groups.get(folder) ?? [];
+            groupFiles.push(file);
+            groups.set(folder, groupFiles);
+        }
+        return Array.from(groups, ([folder, groupedFiles]) => ({ folder, files: groupedFiles }));
+    });
+    readonly reviewSummary = computed(() => {
+        const files = this.selectedChangeDetail()?.files ?? [];
+        return {
+            files: files.length,
+            aiFindings: files.reduce((total, file) => total + file.aiFindings.length, 0),
+            prComments: files.reduce((total, file) => total + file.comments.length, 0),
+        };
+    });
+    readonly selectedFileChangeStats = computed(() => {
+        const patch = this.selectedFile()?.patch ?? '';
+        const lines = patch.split('\n');
+        return {
+            additions: lines.filter((line) => line.startsWith('+') && !line.startsWith('+++')).length,
+            deletions: lines.filter((line) => line.startsWith('-') && !line.startsWith('---')).length,
+        };
+    });
 
     readonly repositories = computed(() =>
         [...new Set(this.filteredFindings().map((finding: ReviewFinding) => finding.repository))].sort(),
@@ -118,9 +148,9 @@ export class CodeReviewsPageComponent implements OnInit {
             : []);
     }
 
-    async runReview(): Promise<void> {
-        if (this.runningReview()) return;
-        this.runningReview.set(true);
+    async refreshChanges(): Promise<void> {
+        if (this.refreshingChanges()) return;
+        this.refreshingChanges.set(true);
         try {
             const pullRequestId = this.targetPullRequestId();
             if (!pullRequestId) return;
@@ -134,7 +164,7 @@ export class CodeReviewsPageComponent implements OnInit {
         } catch {
             this.error.set('Không tải lại được dữ liệu review của PR.');
         } finally {
-            this.runningReview.set(false);
+            this.refreshingChanges.set(false);
         }
     }
 

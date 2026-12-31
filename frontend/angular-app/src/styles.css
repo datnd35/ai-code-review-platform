@@ -6,21 +6,21 @@
   --font-sans: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --surface-bg: #e5e4dc;
-  --surface-sidebar: #d6d5cc;
-  --surface-paper: #eae9e1;
-  --surface-raised: color-mix(in srgb, #292a25 6%, #eae9e1);
-  --surface-sunk: color-mix(in srgb, #292a25 10%, #eae9e1);
+  --surface-bg: #f7f8f7;
+  --surface-sidebar: #f1f2f1;
+  --surface-paper: #ffffff;
+  --surface-raised: #f6f7f6;
+  --surface-sunk: #eef0ee;
 
-  --text-ink: #292a25;
-  --text-muted: #4a4b44;
-  --text-faint: #707168;
+  --text-ink: #202321;
+  --text-muted: #565b57;
+  --text-faint: #777d78;
 
-  --rule: color-mix(in srgb, #292a25 14%, #eae9e1);
-  --rule-hard: color-mix(in srgb, #292a25 22%, #eae9e1);
+  --rule: #e5e8e5;
+  --rule-hard: #d7dcd8;
 
-  --accent: #ddb600;
-  --accent-fg: #6a5700;
+  --accent: #b8ebce;
+  --accent-fg: #285a40;
   --ok: #39866a;
   --bad: #b94a42;
   --warn: #9a6d00;

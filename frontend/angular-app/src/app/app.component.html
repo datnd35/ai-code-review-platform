@@ -1,44 +1,64 @@
 <div class="app-shell" [class.chat-collapsed]="chatDockService.isCollapsed()"
     [class.sidebar-collapsed]="sidebarCollapsed() && !sidebarDrawerOpen()">
     <header class="mobile-topbar">
-        <button type="button" class="mobile-btn" (click)="toggleSidebarDrawer()">Menu</button>
+        <button type="button" class="mobile-btn" (click)="toggleSidebarDrawer()" aria-label="Open navigation">☰</button>
         <p>AI Code Review</p>
-        <button type="button" class="mobile-btn" (click)="toggleChatDrawer()">AI Dock</button>
+        <button type="button" class="mobile-btn" (click)="toggleChatDrawer()">Ask AI</button>
     </header>
 
     <aside class="sidebar" [class.collapsed]="sidebarCollapsed()" [class.mobile-open]="sidebarDrawerOpen()">
-        <div class="brand">
-            <div class="logo">WK</div>
+        <div class="sidebar-top">
+            <a class="brand-mark" routerLink="/pull-requests" aria-label="AI Code Review home" (click)="closeDrawers()">AI</a>
             @if (showSidebarText()) {
-            <div>
-                <p class="product">AI Code Review</p>
-                <p class="subtitle">AI Engineering Workspace</p>
-            </div>
+            <span class="brand-name">Code Review</span>
             }
-            <button type="button" class="collapse-btn" (click)="toggleSidebar()">
-                {{ sidebarCollapsed() ? '→' : '←' }}
-            </button>
+            <button type="button" class="sidebar-icon-btn search-trigger" (click)="toggleSearch()"
+                [attr.aria-expanded]="searchOpen()" aria-label="Search workspace" title="Search workspace">⌕</button>
+            <button type="button" class="sidebar-icon-btn collapse-btn" (click)="toggleSidebar()"
+                [attr.aria-label]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+                [title]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'">▣</button>
         </div>
 
-        <nav>
-            @for (group of menuGroups; track group.group) {
-            <section class="nav-group">
-                @if (showSidebarText()) {
-                <p class="nav-kicker">{{ group.group }}</p>
-                }
-
-                @for (menu of group.items; track menu.route) {
-                <a [routerLink]="menu.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-                    class="nav-item" [title]="menu.label" (click)="closeDrawers()">
-                    <span class="nav-icon">{{ menu.icon }}</span>
-                    @if (showSidebarText()) {
-                    <span>{{ menu.label }}</span>
-                    }
+        @if (searchOpen()) {
+        <div class="search-panel">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input autofocus [value]="menuSearch()"
+                (input)="menuSearch.set($any($event.target).value)" placeholder="Search pages…" aria-label="Search pages" /></label>
+            <div class="search-results" role="listbox" aria-label="Workspace pages">
+                @for (menu of searchableMenuItems(); track menu.route) {
+                <a class="search-result" [routerLink]="menu.route" (click)="closeSearch(); closeDrawers()">
+                    <span class="nav-icon" aria-hidden="true">{{ menu.icon }}</span>
+                    <span><strong>{{ menu.label }}</strong><small>{{ menu.description }}</small></span>
+                    <span class="result-arrow" aria-hidden="true">↵</span>
                 </a>
-                }
-            </section>
+                } @empty { <p class="no-results">No matching pages</p> }
+            </div>
+        </div>
+        }
+
+        <nav class="primary-nav" aria-label="Main navigation">
+            @for (menu of primaryMenuItems; track menu.route) {
+            <a [routerLink]="menu.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
+                class="nav-item" [title]="menu.label" (click)="closeDrawers()">
+                <span class="nav-icon" aria-hidden="true">{{ menu.icon }}</span>
+                @if (showSidebarText()) { <span>{{ menu.label }}</span> }
+            </a>
             }
         </nav>
+
+        <div class="sidebar-bottom">
+            <a [routerLink]="settingsMenuItem.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
+                class="nav-item settings-item" [title]="settingsMenuItem.label" (click)="closeDrawers()">
+                <span class="nav-icon" aria-hidden="true">{{ settingsMenuItem.icon }}</span>
+                @if (showSidebarText()) { <span>{{ settingsMenuItem.label }}</span> }
+            </a>
+            @if (showSidebarText()) {
+            <div class="workspace-switcher" aria-label="Current workspace">
+                <span class="workspace-avatar" aria-hidden="true">A</span>
+                <span class="workspace-copy"><strong>AI Code Review</strong><small>Workspace</small></span>
+                <span class="workspace-chevron" aria-hidden="true">⌄</span>
+            </div>
+            }
+        </div>
     </aside>
 
     <section class="workspace-column" (click)="closeDrawers()">
@@ -54,9 +74,8 @@
     }
 
     @if (chatDockService.isCollapsed()) {
-    <button type="button" class="chat-fab" (click)="openChatDock()" aria-label="Open chat dock">
-        <span class="chat-fab-icon">‹</span>
-        <span>CHAT</span>
+    <button type="button" class="chat-fab" (click)="openChatDock()" aria-label="Open AI chat">
+        <span class="chat-fab-icon">✳</span><span>Ask AI</span>
     </button>
     }
 </div>

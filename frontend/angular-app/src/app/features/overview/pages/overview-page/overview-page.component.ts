@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
@@ -21,6 +21,10 @@ export class OverviewPageComponent {
     readonly loading = this.repositoryService.loading;
     readonly repositoryStats = this.repositoryService.stats;
     readonly pullRequestSummary = this.pullRequestDataService.summary;
+    readonly analyticsTab = signal<'PR Reviews' | 'Bugs Caught' | 'Usage'>('PR Reviews');
+    readonly reviewedPullRequests = computed(() =>
+        this.pullRequestDataService.pullRequests().filter((item) => item.latestReviewId).length,
+    );
 
     readonly topRepositories = computed(() =>
         this.repositoryService
